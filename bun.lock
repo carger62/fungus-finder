@@ -9,6 +9,7 @@
       "name": "backend",
       "version": "0.0.1",
       "dependencies": {
+        "@fungus-score/shared": "workspace:*",
         "@nestjs/common": "^12.0.1",
         "@nestjs/core": "^12.0.1",
         "@nestjs/platform-express": "^12.0.1",
@@ -38,6 +39,7 @@
       "name": "frontend",
       "version": "0.0.0",
       "dependencies": {
+        "@fungus-score/shared": "workspace:*",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
@@ -52,6 +54,10 @@
         "typescript": "~7.0.2",
         "vite": "^8.3.5",
       },
+    },
+    "shared": {
+      "name": "@fungus-score/shared",
+      "version": "0.0.0",
     },
   },
   "packages": {
@@ -74,6 +80,8 @@
     "@borewit/text-codec": ["@borewit/text-codec@0.2.3", "", {}, "sha512-49CycTz1aAZmvFcwkeFyhud1HUmRIB5Tabf7ALV+VA4Iu85MTfz2cUwzPagMFAdVBvrWdkCxG67I30tUwwpKsw=="],
 
     "@colors/colors": ["@colors/colors@1.5.0", "", {}, "sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ=="],
+
+    "@fungus-score/shared": ["@fungus-score/shared@workspace:shared"],
 
     "@inquirer/ansi": ["@inquirer/ansi@2.0.10", "", {}, "sha512-dwrc+1aqVZpHNkNDswXGtn1typ+Pxpo5FHZRyBw1le7onEJUkPUkYOY1FIFC1LvFMYUqqLuWBwElhAmencL7MQ=="],
 

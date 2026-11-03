@@ -1,10 +1,11 @@
+import type { INestApplication } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import type { App } from 'supertest/types.js';
+import { AppModule } from '../../src/app.module';
+import { MUSHROOMS_DATA } from '../../src/mushrooms/mushrooms.data';
 
-describe('AppController (e2e)', () => {
+describe('Mushrooms (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {
@@ -16,11 +17,11 @@ describe('AppController (e2e)', () => {
     await app.init();
   });
 
-  it('/ (GET)', () => {
+  it('/mushrooms (GET)', () => {
     return request(app.getHttpServer())
-      .get('/')
+      .get('/mushrooms')
       .expect(200)
-      .expect('Hello World!');
+      .expect(MUSHROOMS_DATA);
   });
 
   afterEach(async () => {

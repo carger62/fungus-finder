@@ -1,0 +1,49 @@
+export type WaterPreference = 'riparian' | 'upland';
+export type Richness = 'high' | 'low';
+export type Sensitivity = 'high' | 'moderate' | 'low';
+export type LandType = 'forest' | 'wetland' | 'field' | 'mixed';
+export type Tree =
+  | 'kiefer'
+  | 'fichte'
+  | 'eiche'
+  | 'birke'
+  | 'buche'
+  | 'erle'
+  | 'esche'
+  | 'ulme'
+  | 'pappel'
+  | 'lärche'
+  | 'ahorn'
+  | 'hainbuche'
+  | 'weide'
+  | 'linde'
+  | 'tanne'
+  | 'apfel'
+  | 'birne';
+
+export type Temp = { min: number; max: number; optimal: number };
+
+export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+export type Mushroom = {
+  id: string;
+  name: string;
+  scientificName: string;
+  description: string;
+  icon: string;
+  color: string;
+  phRange: Temp;
+  tempRange: Temp;
+  preferredTrees: Tree[];
+  preferredLandTypes: LandType[];
+  season: Month[];
+  phWeight: number;
+  treeWeight: number;
+  landWeight: number;
+  waterPreference?: WaterPreference;
+  preferredCec?: Richness;
+  preferredSoc?: Richness;
+  orchardPreference: boolean;
+  moistureSensitivity: Sensitivity;
+  primaryTrees: Tree[]; // subset of preferredTrees that count double in tree-score
+};
