@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import "./App.css";
 import { FungusSelector } from "./features/fungusSelector/FungusSelector";
 import { Map } from "./features/map/Map";
 import { NavBar } from "./layout/NavBar";
