@@ -1,5 +1,5 @@
+import type { Mushroom } from '@fungus-finder/shared';
 import { Controller, Get } from '@nestjs/common';
-import type { Mushroom } from '@fungus-score/shared';
 import { MushroomsService } from './mushrooms.service';
 
 @Controller('mushrooms')

@@ -1,25 +1,25 @@
-export type WaterPreference = 'riparian' | 'upland';
-export type Richness = 'high' | 'low';
-export type Sensitivity = 'high' | 'moderate' | 'low';
-export type LandType = 'forest' | 'wetland' | 'field' | 'mixed';
+export type WaterPreference = "riparian" | "upland";
+export type Richness = "high" | "low";
+export type Sensitivity = "high" | "moderate" | "low";
+export type LandType = "forest" | "wetland" | "field" | "mixed";
 export type Tree =
-  | 'kiefer'
-  | 'fichte'
-  | 'eiche'
-  | 'birke'
-  | 'buche'
-  | 'erle'
-  | 'esche'
-  | 'ulme'
-  | 'pappel'
-  | 'lärche'
-  | 'ahorn'
-  | 'hainbuche'
-  | 'weide'
-  | 'linde'
-  | 'tanne'
-  | 'apfel'
-  | 'birne';
+  | "kiefer"
+  | "fichte"
+  | "eiche"
+  | "birke"
+  | "buche"
+  | "erle"
+  | "esche"
+  | "ulme"
+  | "pappel"
+  | "lärche"
+  | "ahorn"
+  | "hainbuche"
+  | "weide"
+  | "linde"
+  | "tanne"
+  | "apfel"
+  | "birne";
 
 export type Temp = { min: number; max: number; optimal: number };
 

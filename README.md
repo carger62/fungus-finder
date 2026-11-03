@@ -1,4 +1,4 @@
-# fungus-score
+# fungus-finder
 
 React (Vite + TypeScript) frontend and NestJS backend, managed with [Bun](https://bun.sh) workspaces.
 
@@ -7,7 +7,7 @@ The project is Bun-only: every script runs on the Bun runtime (`bun --bun …`),
 ```
 frontend/   React app (Vite) – http://localhost:5173
 backend/    NestJS API      – http://localhost:3000/api
-shared/     @fungus-score/shared – types (and later code) used by both apps
+shared/     @fungus-finder/shared – types (and later code) used by both apps
 ```
 
 ## Setup
@@ -44,15 +44,15 @@ bun run --filter backend test  # backend tests only (Vitest)
 
 ## Shared package
 
-`shared/` is the workspace package `@fungus-score/shared`. Put anything that both apps need here, such as the `Mushroom` type:
+`shared/` is the workspace package `@fungus-finder/shared`. Put anything that both apps need here, such as the `Mushroom` type:
 
 ```ts
-import type { Mushroom } from '@fungus-score/shared';
+import type { Mushroom } from "@fungus-finder/shared";
 ```
 
 - Source lives in `shared/src/` and is exported from `shared/src/index.ts`.
 - `tsc` compiles it to `shared/dist/` (`.js` + `.d.ts`). The apps import the built files, not the source, so rebuild after changing it (`bun run build:shared`, or keep `bun run watch:shared` running).
 - `dist/` is git-ignored. It is created by `bun install`, `bun run dev` and `bun run build`.
-- To use it in another workspace, add `"@fungus-score/shared": "workspace:*"` to that workspace's dependencies and run `bun install`.
+- To use it in another workspace, add `"@fungus-finder/shared": "workspace:*"` to that workspace's dependencies and run `bun install`.
 
 Production backend: `cd backend && bun run build && bun run start:prod`.

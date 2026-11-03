@@ -1,5 +1,5 @@
 {
-  "name": "fungus-score",
+  "name": "fungus-finder",
   "private": true,
   "workspaces": [
     "frontend",
@@ -8,8 +8,8 @@
   ],
   "scripts": {
     "postinstall": "bun run build:shared",
-    "build:shared": "bun run --filter @fungus-score/shared build",
-    "watch:shared": "bun run --filter @fungus-score/shared watch",
+    "build:shared": "bun run --filter @fungus-finder/shared build",
+    "watch:shared": "bun run --filter @fungus-finder/shared watch",
     "dev": "bun run build:shared && bun run --filter '*' dev",
     "build": "bun run --filter '*' build",
     "test": "bun run --filter '*' test",

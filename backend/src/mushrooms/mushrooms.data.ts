@@ -1,4 +1,4 @@
-import type { Mushroom } from '@fungus-score/shared';
+import type { Mushroom } from '@fungus-finder/shared';
 
 export const MUSHROOMS_DATA: Mushroom[] = [
   {

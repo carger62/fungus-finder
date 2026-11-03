@@ -10,7 +10,7 @@
     "preview": "bun --bun vite preview"
   },
   "dependencies": {
-    "@fungus-score/shared": "workspace:*",
+    "@fungus-finder/shared": "workspace:*",
     "@tanstack/react-query": "^5.105.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

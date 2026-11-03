@@ -1,5 +1,5 @@
+import type { Mushroom } from '@fungus-finder/shared';
 import { Injectable } from '@nestjs/common';
-import type { Mushroom } from '@fungus-score/shared';
 import { MUSHROOMS_DATA } from './mushrooms.data';
 
 @Injectable()

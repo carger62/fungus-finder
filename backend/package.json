@@ -22,7 +22,7 @@
     "test:e2e": "bun --bun vitest run --config ./vitest.config.e2e.ts"
   },
   "dependencies": {
-    "@fungus-score/shared": "workspace:*",
+    "@fungus-finder/shared": "workspace:*",
     "@nestjs/common": "^12.0.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",

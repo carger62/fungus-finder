@@ -1,4 +1,4 @@
-import type { Month } from "@fungus-score/shared";
+import type { Month } from "@fungus-finder/shared";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMushrooms } from "../../api/mushrooms.api";
 
