@@ -58,6 +58,9 @@
     "shared": {
       "name": "@fungus-score/shared",
       "version": "0.0.0",
+      "devDependencies": {
+        "typescript": "^6.0.2",
+      },
     },
   },
   "packages": {
