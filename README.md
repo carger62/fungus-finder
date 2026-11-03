@@ -1,4 +1,4 @@
-# pilz-auge
+# fungus-score
 
 React (Vite + TypeScript) frontend and NestJS backend, managed with [Bun](https://bun.sh) workspaces.
 
