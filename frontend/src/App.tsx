@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { FungusSelector } from "./features/fungusSelector/FungusSelector";
+import { MushroomSelect } from "./features/mushroomSelect/MushroomSelect";
 import { Map } from "./features/map/Map";
 import { NavBar } from "./layout/NavBar";
 import { SideBar } from "./layout/SideBar";
@@ -11,7 +11,7 @@ function App() {
       <NavBar />
       <Map />
       <SideBar>
-        <FungusSelector />
+        <MushroomSelect />
       </SideBar>
     </QueryClientProvider>
   );
