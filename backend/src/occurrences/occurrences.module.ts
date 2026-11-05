@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { OccurrencesController } from './occurrences.controller';
 import { OccurrencesService } from './occurrences.service';
+import { GbifService } from './providers/gbif.service';
 import { INaturalistService } from './providers/inaturalist.service';
 import {
   OCCURRENCE_PROVIDERS,
@@ -8,7 +9,7 @@ import {
 } from './providers/occurrence-provider.interface';
 
 // One OccurrenceProvider class per external API. To add an API, add its class here.
-const PROVIDERS = [INaturalistService];
+const PROVIDERS = [INaturalistService, GbifService];
 
 @Module({
   controllers: [OccurrencesController],
