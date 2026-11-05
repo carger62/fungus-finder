@@ -9,7 +9,7 @@ import {
 export class OccurrencesService {
   private readonly providers: Map<string, OccurrenceProvider>;
 
-  constructor(@Inject() providers: OccurrenceProvider[]) {
+  constructor(@Inject(OCCURRENCE_PROVIDERS) providers: OccurrenceProvider[]) {
     this.providers = new Map(providers.map((p) => [p.source, p]));
   }
 
