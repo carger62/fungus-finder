@@ -220,26 +220,6 @@ export const MUSHROOMS_DATA: Mushroom[] = [
     moistureSensitivity: 'high', // favors moist mossy spots, sheltered gullies, moisture-retaining positions
   },
   {
-    id: 'fliegenpilz',
-    name: 'Fliegenpilz',
-    scientificName: 'Amanita muscaria',
-    description:
-      'Giftig! Typischer Bewohner von Kiefern- und Birkenwäldern. Wichtiger ökologischer Indikator.',
-    icon: '🍄',
-    color: '#e74c3c',
-    phRange: { min: 4.5, max: 6.5, optimal: 5.5 },
-    tempRange: { min: 14, max: 26, optimal: 20 },
-    preferredTrees: ['birke', 'kiefer', 'fichte'],
-    preferredLandTypes: ['forest', 'mixed'],
-    season: [7, 8, 9, 10],
-    phWeight: 0.3,
-    treeWeight: 0.5,
-    landWeight: 0.2,
-    orchardPreference: false,
-    primaryTrees: [],
-    moistureSensitivity: 'moderate',
-  },
-  {
     id: 'krausglocke',
     name: 'Krause Glucke',
     scientificName: 'Sparassis crispa',

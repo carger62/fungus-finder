@@ -51,3 +51,10 @@ export interface Mushroom {
   moistureSensitivity: Sensitivity;
   primaryTrees: Tree[]; // subset of preferredTrees that count double in tree-score
 }
+
+export interface Occurrence {
+  lat: number;
+  lng: number;
+  year?: number;
+  month?: number;
+}
