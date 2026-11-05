@@ -1,19 +1,21 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MushroomSelect } from "./features/mushroomSelect/MushroomSelect";
 import { Map } from "./features/map/Map";
+import { useGetOccurrences } from "./features/mushroomSelect/hooks/useGetOccurrences";
+import { MushroomSelect } from "./features/mushroomSelect/MushroomSelect";
 import { NavBar } from "./layout/NavBar";
 import { SideBar } from "./layout/SideBar";
-const queryClient = new QueryClient();
 
 function App() {
+  const { selectedNames, toggleName, queriesINaturalist, queriesGbif } =
+    useGetOccurrences();
+
   return (
-    <QueryClientProvider client={queryClient}>
+    <>
       <NavBar />
-      <Map />
+      <Map queriesINaturalist={queriesINaturalist} queriesGbif={queriesGbif} />
       <SideBar>
-        <MushroomSelect />
+        <MushroomSelect selectedNames={selectedNames} toggleName={toggleName} />
       </SideBar>
-    </QueryClientProvider>
+    </>
   );
 }
 

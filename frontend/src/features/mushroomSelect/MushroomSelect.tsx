@@ -2,7 +2,15 @@ import type { Month } from "@fungus-finder/shared";
 import { useQuery } from "@tanstack/react-query";
 import { fetchMushrooms } from "../../api/mushrooms.api";
 
-export const MushroomSelect = () => {
+type MushroomSelectProps = {
+  selectedNames: string[];
+  toggleName: (scientificName: string) => void;
+};
+
+export const MushroomSelect = ({
+  selectedNames,
+  toggleName,
+}: MushroomSelectProps) => {
   const { status, data, error } = useQuery({
     queryKey: ["mushrooms"],
     queryFn: fetchMushrooms,
@@ -27,7 +35,15 @@ export const MushroomSelect = () => {
     <ul>
       {data.map((m) => (
         <li key={m.id}>
-          {m.name} Is season:{isInSeason(m.season) ? "ja" : "nein"}
+          <label>
+            {m.name}
+            <input
+              type="checkbox"
+              checked={selectedNames.includes(m.scientificName)}
+              onChange={() => toggleName(m.scientificName)}
+            />
+          </label>
+          <label> Is season:{isInSeason(m.season) ? "ja" : "nein"}</label>
         </li>
       ))}
     </ul>
