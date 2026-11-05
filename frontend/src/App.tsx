@@ -1,6 +1,6 @@
 import { Map } from "./features/map/Map";
-import { useGetOccurrences } from "./features/mushroomSelect/hooks/useGetOccurrences";
 import { MushroomSelect } from "./features/mushroomSelect/MushroomSelect";
+import { useGetOccurrences } from "./hooks/useGetOccurrences";
 import { NavBar } from "./layout/NavBar";
 import { SideBar } from "./layout/SideBar";
 

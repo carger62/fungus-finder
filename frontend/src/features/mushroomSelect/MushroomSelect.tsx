@@ -1,6 +1,5 @@
 import type { Month } from "@fungus-finder/shared";
-import { useQuery } from "@tanstack/react-query";
-import { fetchMushrooms } from "../../api/mushrooms.api";
+import { useGetMushrooms } from "../../hooks/useGetMushrooms";
 
 type MushroomSelectProps = {
   selectedNames: string[];
@@ -11,11 +10,7 @@ export const MushroomSelect = ({
   selectedNames,
   toggleName,
 }: MushroomSelectProps) => {
-  const { status, data, error } = useQuery({
-    queryKey: ["mushrooms"],
-    queryFn: fetchMushrooms,
-  });
-
+  const { data, error, status } = useGetMushrooms();
   const isInSeason = (season: Month[]) => {
     const sortedMonths = [...season].sort((a, b) => a - b);
     const startMonth = sortedMonths[0];
@@ -29,11 +24,11 @@ export const MushroomSelect = ({
   };
 
   if (status === "pending") return <p>Loading…</p>;
-  if (status === "error") return <p>Error: {error.message}</p>;
+  if (status === "error") return <p>Error: {error?.message}</p>;
 
   return (
     <ul>
-      {data.map((m) => (
+      {data?.map((m) => (
         <li key={m.id}>
           <label>
             {m.name}

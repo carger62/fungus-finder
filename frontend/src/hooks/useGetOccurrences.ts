@@ -1,6 +1,6 @@
 import { useQueries } from "@tanstack/react-query";
 import { useState } from "react";
-import { fetchOccurrences } from "../../../api/occurrences.api";
+import { fetchOccurrences } from "../api/occurrences.api";
 
 export const useGetOccurrences = () => {
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
