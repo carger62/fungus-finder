@@ -31,7 +31,16 @@ describe('GbifService', () => {
 
     const result = await new GbifService().findOccurrences('Boletus edulis');
 
-    expect(result).toEqual([{ lat: 52.5, lng: 13.4, year: 2025, month: 9 }]);
+    expect(result).toEqual([
+      {
+        source: 'gbif',
+        scientificName: 'Boletus edulis',
+        lat: 52.5,
+        lng: 13.4,
+        year: 2025,
+        month: 9,
+      },
+    ]);
   });
 
   it('returns [] for a higher-rank match without searching occurrences', async () => {
@@ -63,7 +72,10 @@ describe('GbifService', () => {
   });
 
   it('fetches the next page while the current one is full', async () => {
-    const fullPage = Array.from({ length: 300 }, () => record(52.5, 13.4));
+    // Unique coordinates, so deduplication doesn't shrink the result
+    const fullPage = Array.from({ length: 300 }, (_, i) =>
+      record(52.5, 13 + i / 1000),
+    );
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(speciesMatch())

@@ -1,5 +1,6 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
+import { dedupeByCoordinates } from './dedupe-occurrences';
 import type { OccurrenceProvider } from './occurrence-provider.interface';
 
 const INATURALIST_API = 'https://api.inaturalist.org/v1';
@@ -64,18 +65,20 @@ export class INaturalistService implements OccurrenceProvider {
       if (pageResults.length < PER_PAGE || results.length >= total) break;
     }
 
-    const occurrences: Occurrence[] = results
-      // Prevents crash if API sends null for location
-      .filter((r) => typeof r.location === 'string')
-      .map((r) => {
-        const [lat, lng] = (r.location as string).split(',').map(Number);
-        const date = r.observed_on as string | null;
+    // Results are sorted newest first, so the newest find per spot is kept
+    const occurrences: Occurrence[] = dedupeByCoordinates(
+      results
+        // Prevents crash if API sends null for location
+        .filter((r) => typeof r.location === 'string')
+        .map((r) => {
+          const [lat, lng] = (r.location as string).split(',').map(Number);
+          const date = r.observed_on as string | null;
+          const year = date ? Number(date.slice(0, 4)) : undefined;
+          const month = date ? Number(date.slice(5, 7)) : undefined;
 
-        const year = date ? Number(date.slice(0, 4)) : undefined;
-        const month = date ? Number(date.slice(5, 7)) : undefined;
-
-        return { lat, lng, year, month };
-      });
+          return { source: this.source, scientificName, lat, lng, year, month };
+        }),
+    );
 
     this.cache.set(scientificName, { data: occurrences, ts: Date.now() });
     this.logger.log(

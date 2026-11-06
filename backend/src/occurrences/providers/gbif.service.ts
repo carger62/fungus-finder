@@ -1,5 +1,6 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
+import { dedupeByCoordinates } from './dedupe-occurrences';
 import type { OccurrenceProvider } from './occurrence-provider.interface';
 
 const GBIF_API = 'https://api.gbif.org/v1';
@@ -10,6 +11,7 @@ const BRAND_WKT =
 const CACHE_TTL = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 300; // GBIF maximum
 const MAX_PAGES = 20; // safety cap: 6,000 records
+const INATURALIST_DATASET_KEY = '50c9509d-22c7-4a22-a47d-8c48425ef4a7';
 
 @Injectable()
 export class GbifService implements OccurrenceProvider {
@@ -61,7 +63,9 @@ export class GbifService implements OccurrenceProvider {
       `?taxonKey=${taxonKey}` +
       `&geometry=${encodeURIComponent(BRAND_WKT)}` +
       `&hasCoordinate=true&occurrenceStatus=PRESENT&hasGeospatialIssue=false` +
-      `&limit=${PAGE_SIZE}`;
+      `&limit=${PAGE_SIZE}` +
+      `&coordinateUncertaintyInMeters=0,1000` + // only fairly precise points
+      `&distanceFromCentroidInMeters=2000,*`; // skip county/country centroids
 
     // Fetch page by page until we have all results
     const results: Record<string, unknown>[] = [];
@@ -83,14 +87,21 @@ export class GbifService implements OccurrenceProvider {
       if (data.endOfRecords || pageResults.length < PAGE_SIZE) break;
     }
 
-    const occurrences: Occurrence[] = results
-      .filter((r) => r.decimalLatitude != null && r.decimalLongitude != null)
-      .map((r) => ({
-        lat: r.decimalLatitude as number,
-        lng: r.decimalLongitude as number,
-        year: (r.year as number) ?? undefined,
-        month: (r.month as number) ?? undefined,
-      }));
+    const occurrences: Occurrence[] = dedupeByCoordinates(
+      results
+        .filter((r) => r.datasetKey !== INATURALIST_DATASET_KEY)
+        .filter(
+          (r) => r.decimalLatitude !== null && r.decimalLongitude !== null,
+        )
+        .map((r) => ({
+          source: this.source,
+          scientificName,
+          lat: r.decimalLatitude as number,
+          lng: r.decimalLongitude as number,
+          year: (r.year as number) ?? undefined,
+          month: (r.month as number) ?? undefined,
+        })),
+    );
 
     this.cache.set(scientificName, { data: occurrences, ts: Date.now() });
 

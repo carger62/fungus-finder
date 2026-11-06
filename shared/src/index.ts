@@ -52,7 +52,11 @@ export interface Mushroom {
   primaryTrees: Tree[]; // subset of preferredTrees that count double in tree-score
 }
 
+export type OccurrenceSource = "inaturalist" | "gbif";
+
 export interface Occurrence {
+  scientificName: string;
+  source: OccurrenceSource;
   lat: number;
   lng: number;
   year?: number;

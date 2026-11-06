@@ -25,7 +25,16 @@ describe('INaturalistService', () => {
       'Boletus edulis',
     );
 
-    expect(result).toEqual([{ lat: 52.5, lng: 13.4, year: 2025, month: 9 }]);
+    expect(result).toEqual([
+      {
+        source: 'inaturalist',
+        scientificName: 'Boletus edulis',
+        lat: 52.5,
+        lng: 13.4,
+        year: 2025,
+        month: 9,
+      },
+    ]);
   });
 
   it('uses the cache for repeated requests', async () => {
