@@ -1,5 +1,5 @@
-import { useMemo } from "react";
-import { useGetMushrooms } from "./useGetMushrooms";
+import { useMemo } from 'react';
+import { useGetMushrooms } from '@/hooks/useGetMushrooms';
 
 /** Mushrooms indexed by scientific name for fast lookups. */
 export const useMushroomsByName = () => {

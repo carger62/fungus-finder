@@ -26,7 +26,7 @@ cd frontend && bun --bun tsc -b    # frontend type check
 ```
 src/
   api/          fetch functions: <resource>.api.ts → fetchX()
-  hooks/        query hooks: use-get-x.ts → useGetX() (TanStack Query), derived: use-x-by-y.ts
+  hooks/        query hooks: useGetX.ts (TanStack Query), derived: useXByY.ts
   components/   shared components; ui/ = shadcn, mushroom/ = domain building blocks
   features/<feature>/
     <Feature>.tsx   entry component of the feature
@@ -42,10 +42,12 @@ src/
 
 ## File names
 
-- **All files use kebab-case** in frontend, backend and shared: hooks, utils, api, types, interfaces, configs.
-  Examples: `use-get-mushrooms.ts`, `map-config.ts`, `occurrences.api.ts`, `occurrence-provider.interface.ts`.
-- **The only exception is React components: PascalCase, matching the component name.**
+- **All files use dot-case** in frontend, backend and shared: `<camelCaseName>.<type>.ts` for utils, api, types, interfaces, configs, services, …
+  Examples: `inaturalist.service.ts`, `mapConfig.utils.ts`, `occurrences.api.ts`, `occurrenceProvider.interface.ts`.
+  Tests add `.spec` / `.e2e-spec`: `dedupeOccurrences.utils.spec.ts`.
+- **The only exception is React components: PascalCase, matching the component name. And hooks, as they already give context due to the "use" prefix**
   Examples: `ScrollArea.tsx`, `OccurrenceMarker.tsx`, never `scroll-area.tsx`.
+- Entry files and tool configs keep their required names: `main.ts(x)`, `index.ts`, `index.css`, `vite.config.ts`, `vitest.config*.ts`.
 - Identifiers inside the files keep their normal casing (`useGetMushrooms`, `MAP_CENTER`, `OccurrenceProvider`).
 
 ## Component rules
@@ -123,7 +125,7 @@ export const DetailItem = ({ label, children, className }: DetailItemProps) => (
 
 ## Backend (NestJS)
 
-- File names follow the NestJS pattern `<name>.<type>.ts` in kebab-case: `gbif.service.ts`, `occurrence-provider.interface.ts`.
+- File names follow the `<camelCaseName>.<type>.ts` pattern: `gbif.service.ts`, `occurrenceProvider.interface.ts`.
 - One module per resource (`mushrooms/`, `occurrences/`). External data sources implement `OccurrenceProvider` and register via `OCCURRENCE_PROVIDERS`.
 - Providers cache responses in memory (24 h) and dedupe them before caching (`dedupeByCoordinates`).
 - Tests sit next to the code as `*.spec.ts`. Mock `fetch` with `vi.stubGlobal`, never call real APIs. E2E tests live in `backend/test/`.

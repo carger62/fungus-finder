@@ -1,5 +1,5 @@
-import type { Mushroom } from "@fungus-finder/shared";
-import { MushroomListItem } from "./MushroomListItem";
+import type { Mushroom } from '@fungus-finder/shared';
+import { MushroomListItem } from './MushroomListItem';
 
 type MushroomListProps = {
   mushrooms: Mushroom[];
@@ -12,7 +12,7 @@ export const MushroomList = ({
   selectedNames,
   toggleName,
 }: MushroomListProps) => (
-  <ul className="flex flex-col gap-2">
+  <ul className='flex flex-col gap-2'>
     {mushrooms.map((m) => (
       <MushroomListItem
         key={m.id}

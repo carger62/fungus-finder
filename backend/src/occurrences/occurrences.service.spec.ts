@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { OccurrencesService } from './occurrences.service';
-import type { OccurrenceProvider } from './providers/occurrence-provider.interface';
+import type { OccurrenceProvider } from './providers/occurrenceProvider.interface';
 
 const fakeProvider = (
   source: string,

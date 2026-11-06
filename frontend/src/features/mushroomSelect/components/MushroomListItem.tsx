@@ -1,11 +1,8 @@
-import type { Mushroom } from "@fungus-finder/shared";
-import {
-  Collapsible,
-  CollapsibleContent,
-} from "@/components/ui/Collapsible";
-import { InfoToggleButton } from "./InfoToggleButton";
-import { MushroomDetails } from "./MushroomDetails";
-import { MushroomToggle } from "./MushroomToggle";
+import type { Mushroom } from '@fungus-finder/shared';
+import { Collapsible, CollapsibleContent } from '@/components/ui/Collapsible';
+import { InfoToggleButton } from './InfoToggleButton';
+import { MushroomDetails } from './MushroomDetails';
+import { MushroomToggle } from './MushroomToggle';
 
 type MushroomListItemProps = {
   mushroom: Mushroom;
@@ -19,8 +16,8 @@ export const MushroomListItem = ({
   onToggle,
 }: MushroomListItemProps) => (
   <li>
-    <Collapsible className="rounded-lg border has-[[data-state=checked]]:bg-accent">
-      <div className="flex items-center gap-1 pr-2">
+    <Collapsible className='rounded-lg border has-[[data-state=checked]]:bg-accent'>
+      <div className='flex items-center gap-1 pr-2'>
         <MushroomToggle
           mushroom={mushroom}
           checked={selected}

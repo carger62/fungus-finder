@@ -1,6 +1,6 @@
-import { useMushroomsByName } from "@/hooks/useMushroomsByName";
-import type { Occurrence } from "@fungus-finder/shared";
-import { OccurrenceMarker } from "./OccurrenceMarker";
+import { useMushroomsByName } from '../hooks/useMushroomsByName';
+import type { Occurrence } from '@fungus-finder/shared';
+import { OccurrenceMarker } from './OccurrenceMarker';
 
 type OccurrenceMarkersProps = {
   occurrences: Occurrence[];
@@ -8,10 +8,12 @@ type OccurrenceMarkersProps = {
 
 export const OccurrenceMarkers = ({ occurrences }: OccurrenceMarkersProps) => {
   const mushroomsByName = useMushroomsByName();
-  console.log(occurrences.length);
+
   return occurrences.map((o) => {
     const mushroom = mushroomsByName.get(o.scientificName);
-    if (!mushroom) return null;
+    if (!mushroom) {
+      return null;
+    }
 
     return (
       <OccurrenceMarker

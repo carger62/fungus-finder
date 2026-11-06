@@ -6,7 +6,7 @@ import { INaturalistService } from './providers/inaturalist.service';
 import {
   OCCURRENCE_PROVIDERS,
   type OccurrenceProvider,
-} from './providers/occurrence-provider.interface';
+} from './providers/occurrenceProvider.interface';
 
 // One OccurrenceProvider class per external API. To add an API, add its class here.
 const PROVIDERS = [INaturalistService, GbifService];

@@ -3,7 +3,7 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import {
   OCCURRENCE_PROVIDERS,
   type OccurrenceProvider,
-} from './providers/occurrence-provider.interface';
+} from './providers/occurrenceProvider.interface';
 
 @Injectable()
 export class OccurrencesService {
@@ -22,8 +22,9 @@ export class OccurrencesService {
     scientificName: string,
   ): Promise<Occurrence[]> {
     const provider = this.providers.get(source);
-    if (!provider)
+    if (!provider) {
       throw new NotFoundException(`Unknown occurrence source "${source}"`);
+    }
     return provider.findOccurrences(scientificName);
   }
 }

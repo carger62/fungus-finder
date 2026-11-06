@@ -1,7 +1,7 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
-import { dedupeByCoordinates } from './dedupe-occurrences';
-import type { OccurrenceProvider } from './occurrence-provider.interface';
+import { dedupeByCoordinates } from './dedupeOccurrences.utils';
+import type { OccurrenceProvider } from './occurrenceProvider.interface';
 
 const INATURALIST_API = 'https://api.inaturalist.org/v1';
 // Brandenburg bounding box
@@ -24,7 +24,9 @@ export class INaturalistService implements OccurrenceProvider {
 
   async findOccurrences(scientificName: string): Promise<Occurrence[]> {
     const hit = this.cache.get(scientificName);
-    if (hit && Date.now() - hit.ts < CACHE_TTL) return hit.data;
+    if (hit && Date.now() - hit.ts < CACHE_TTL) {
+      return hit.data;
+    }
 
     const params = new URLSearchParams({
       taxon_name: scientificName,
@@ -43,7 +45,9 @@ export class INaturalistService implements OccurrenceProvider {
     // Fetch page by page until we have all results
     const results: Record<string, unknown>[] = [];
     for (let page = 1; page <= MAX_PAGES; page++) {
-      if (page > 1) await sleep(PAGE_DELAY_MS);
+      if (page > 1) {
+        await sleep(PAGE_DELAY_MS);
+      }
       params.set('page', String(page));
 
       const res = await fetch(`${INATURALIST_API}/observations?${params}`, {
@@ -51,8 +55,9 @@ export class INaturalistService implements OccurrenceProvider {
         signal: AbortSignal.timeout(15_000),
       });
 
-      if (!res.ok)
+      if (!res.ok) {
         throw new BadGatewayException(`iNaturalist responded ${res.status}`);
+      }
 
       const data = (await res.json()) as {
         total_results?: number;
@@ -62,7 +67,9 @@ export class INaturalistService implements OccurrenceProvider {
       results.push(...pageResults);
 
       const total = data.total_results ?? 0;
-      if (pageResults.length < PER_PAGE || results.length >= total) break;
+      if (pageResults.length < PER_PAGE || results.length >= total) {
+        break;
+      }
     }
 
     // Results are sorted newest first, so the newest find per spot is kept

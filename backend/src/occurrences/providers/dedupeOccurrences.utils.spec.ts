@@ -1,5 +1,5 @@
 import type { Occurrence } from '@fungus-finder/shared';
-import { dedupeByCoordinates } from './dedupe-occurrences';
+import { dedupeByCoordinates } from './dedupeOccurrences.utils';
 
 const occurrence = (lat: number, lng: number, year: number): Occurrence => ({
   source: 'gbif',

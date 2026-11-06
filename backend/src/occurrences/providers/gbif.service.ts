@@ -1,7 +1,7 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
-import { dedupeByCoordinates } from './dedupe-occurrences';
-import type { OccurrenceProvider } from './occurrence-provider.interface';
+import { dedupeByCoordinates } from './dedupeOccurrences.utils';
+import type { OccurrenceProvider } from './occurrenceProvider.interface';
 
 const GBIF_API = 'https://api.gbif.org/v1';
 
@@ -53,10 +53,14 @@ export class GbifService implements OccurrenceProvider {
 
   async findOccurrences(scientificName: string): Promise<Occurrence[]> {
     const hit = this.cache.get(scientificName);
-    if (hit && Date.now() - hit.ts < CACHE_TTL) return hit.data;
+    if (hit && Date.now() - hit.ts < CACHE_TTL) {
+      return hit.data;
+    }
 
     const taxonKey = await this.getTaxonKey(scientificName);
-    if (!taxonKey) return [];
+    if (!taxonKey) {
+      return [];
+    }
 
     const baseUrl =
       `${GBIF_API}/occurrence/search` +
@@ -74,8 +78,9 @@ export class GbifService implements OccurrenceProvider {
         signal: AbortSignal.timeout(15_000),
       });
 
-      if (!res.ok)
+      if (!res.ok) {
         throw new BadGatewayException(`Gbif responded ${res.status}`);
+      }
 
       const data = (await res.json()) as {
         results?: Record<string, unknown>[];
@@ -84,7 +89,9 @@ export class GbifService implements OccurrenceProvider {
       const pageResults = data.results ?? [];
       results.push(...pageResults);
 
-      if (data.endOfRecords || pageResults.length < PAGE_SIZE) break;
+      if (data.endOfRecords || pageResults.length < PAGE_SIZE) {
+        break;
+      }
     }
 
     const occurrences: Occurrence[] = dedupeByCoordinates(

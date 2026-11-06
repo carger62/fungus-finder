@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from '@/lib/cn.utils';
 
 type DetailItemProps = {
   label: string;
@@ -8,7 +8,7 @@ type DetailItemProps = {
 
 export const DetailItem = ({ label, children, className }: DetailItemProps) => (
   <>
-    <dt className="text-muted-foreground">{label}</dt>
+    <dt className='text-muted-foreground'>{label}</dt>
     <dd className={cn(className)}>{children}</dd>
   </>
 );

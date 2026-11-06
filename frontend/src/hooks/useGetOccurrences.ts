@@ -1,21 +1,21 @@
-import { useQueries } from "@tanstack/react-query";
-import { useState } from "react";
-import { fetchOccurrences } from "../api/occurrences.api";
+import { useQueries } from '@tanstack/react-query';
+import { useState } from 'react';
+import { fetchOccurrences } from '../api/occurrences.api';
 
 export const useGetOccurrences = () => {
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
 
   const queriesINaturalist = useQueries({
     queries: selectedNames.map((scientificName) => ({
-      queryKey: ["occurrences", "inaturalist", scientificName],
-      queryFn: () => fetchOccurrences("inaturalist", scientificName),
+      queryKey: ['occurrences', 'inaturalist', scientificName],
+      queryFn: () => fetchOccurrences('inaturalist', scientificName),
     })),
   });
 
   const queriesGbif = useQueries({
     queries: selectedNames.map((scientificName) => ({
-      queryKey: ["occurrences", "gbif", scientificName],
-      queryFn: () => fetchOccurrences("gbif", scientificName),
+      queryKey: ['occurrences', 'gbif', scientificName],
+      queryFn: () => fetchOccurrences('gbif', scientificName),
     })),
   });
 

@@ -13,6 +13,11 @@
     "dev": "bun run build:shared && bun run --filter '*' dev",
     "build": "bun run --filter '*' build",
     "test": "bun run --filter '*' test",
-    "lint": "bun run --filter '*' lint"
+    "lint": "bun run --filter '*' lint",
+    "format": "bun --bun prettier --write \"{frontend,backend,shared}/src/**/*.{ts,tsx}\" \"backend/test/**/*.ts\"",
+    "format:check": "bun --bun prettier --check \"{frontend,backend,shared}/src/**/*.{ts,tsx}\" \"backend/test/**/*.ts\""
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2"
   }
 }

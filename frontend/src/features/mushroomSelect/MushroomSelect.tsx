@@ -1,7 +1,7 @@
-import { useGetMushrooms } from "@/hooks/useGetMushrooms";
-import { MushroomList } from "./components/MushroomList";
-import { MushroomListError } from "./components/MushroomListError";
-import { MushroomListSkeleton } from "./components/MushroomListSkeleton";
+import { useGetMushrooms } from '@/hooks/useGetMushrooms';
+import { MushroomList } from './components/MushroomList';
+import { MushroomListError } from './components/MushroomListError';
+import { MushroomListSkeleton } from './components/MushroomListSkeleton';
 
 type MushroomSelectProps = {
   selectedNames: string[];
@@ -14,8 +14,12 @@ export const MushroomSelect = ({
 }: MushroomSelectProps) => {
   const { data, error, status } = useGetMushrooms();
 
-  if (status === "pending") return <MushroomListSkeleton />;
-  if (status === "error") return <MushroomListError message={error?.message} />;
+  if (status === 'pending') {
+    return <MushroomListSkeleton />;
+  }
+  if (status === 'error') {
+    return <MushroomListError message={error?.message} />;
+  }
 
   return (
     <MushroomList
