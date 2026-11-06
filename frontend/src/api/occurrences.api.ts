@@ -1,7 +1,7 @@
-import type { Occurrence } from "@fungus-finder/shared";
+import type { Occurrence, OccurrenceSource } from "@fungus-finder/shared";
 
 export const fetchOccurrences = async (
-  source: string,
+  source: OccurrenceSource,
   scientificName: string,
 ): Promise<Occurrence[]> => {
   const res = await fetch(
