@@ -240,4 +240,74 @@ export const MUSHROOMS_DATA: Mushroom[] = [
     primaryTrees: ['kiefer'],
     moistureSensitivity: 'moderate',
   },
+  {
+    id: 'schwefelporling',
+    name: 'Schwefelporling',
+    scientificName: 'Laetiporus sulphureus',
+    description:
+      'Leuchtend schwefelgelber Konsolenpilz an lebenden und toten Laubbäumen, vor allem Eichen, Weiden und Obstbäumen. Nur jung essbar; nicht von Robinie oder Eibe sammeln.',
+    icon: '🍄',
+    color: '#f4c20d',
+    phRange: { min: 5.0, max: 7.5, optimal: 6.5 },
+    tempRange: { min: 14, max: 28, optimal: 20 },
+    preferredTrees: ['eiche', 'weide', 'pappel', 'buche', 'apfel', 'birne'],
+    preferredLandTypes: ['forest', 'mixed', 'field'],
+    season: [5, 6, 7, 8, 9],
+    phWeight: 0.1, // grows on wood, so soil pH matters little
+    treeWeight: 0.7,
+    landWeight: 0.2,
+    orchardPreference: true, // common on old fruit trees and solitary trees in parks
+    primaryTrees: ['eiche', 'weide'],
+    moistureSensitivity: 'moderate',
+  },
+  {
+    id: 'judasohr',
+    name: 'Judasohr',
+    scientificName: 'Auricularia auricula-judae',
+    description:
+      'Ohrförmiger, gallertartiger Pilz an totem Holz, fast immer am Schwarzen Holunder. Wächst ganzjährig bei mildem, feuchtem Wetter, vor allem im Winterhalbjahr. Nur gegart essen.',
+    icon: '🍄',
+    color: '#7b3f2b',
+    phRange: { min: 6.0, max: 8.0, optimal: 7.0 },
+    tempRange: { min: 0, max: 20, optimal: 10 },
+    preferredTrees: ['holunder', 'buche', 'ahorn', 'esche'],
+    preferredLandTypes: ['forest', 'mixed', 'wetland'],
+    season: [1, 2, 3, 4, 10, 11, 12],
+    phWeight: 0.15, // grows on wood; elder itself prefers nutrient-rich, neutral soils
+    treeWeight: 0.65,
+    landWeight: 0.2,
+    waterPreference: 'riparian',
+    preferredSoc: 'high',
+    orchardPreference: false,
+    primaryTrees: ['holunder'],
+    moistureSensitivity: 'high', // shrivels when dry and only revives after rain
+  },
+  {
+    id: 'hallimasch',
+    name: 'Hallimasch',
+    scientificName: 'Armillaria mellea',
+    description:
+      'Honiggelber Pilz, der in großen Büscheln an Baumstümpfen und lebenden Bäumen wächst. Gefürchteter Parasit in Wäldern, Gärten und Obstplantagen. Roh giftig, nur gut durchgegart essen.',
+    icon: '🍄',
+    color: '#a8732b',
+    phRange: { min: 4.5, max: 7.0, optimal: 6.0 },
+    tempRange: { min: 5, max: 18, optimal: 12 },
+    preferredTrees: [
+      'eiche',
+      'buche',
+      'birke',
+      'ahorn',
+      'fichte',
+      'kiefer',
+      'apfel',
+    ],
+    preferredLandTypes: ['forest', 'mixed'],
+    season: [9, 10, 11],
+    phWeight: 0.2, // grows on wood and roots, so soil pH matters less
+    treeWeight: 0.6,
+    landWeight: 0.2,
+    orchardPreference: true, // also attacks fruit trees in gardens and orchards
+    primaryTrees: ['eiche', 'buche'],
+    moistureSensitivity: 'moderate', // mass fruiting after autumn rain
+  },
 ];
