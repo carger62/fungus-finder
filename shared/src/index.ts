@@ -19,7 +19,8 @@ export type Tree =
   | 'linde'
   | 'tanne'
   | 'apfel'
-  | 'birne';
+  | 'birne'
+  | 'holunder';
 
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -61,4 +62,11 @@ export interface Occurrence {
   lng: number;
   year?: number;
   month?: number;
+}
+
+export interface WeatherStation {
+  id: number;
+  name: string;
+  lat: number;
+  lng: number;
 }

@@ -5,6 +5,7 @@ import { MapContainer } from 'react-leaflet';
 import { FetchingIndicator } from './components/FetchingIndicator';
 import { OccurrenceMarkers } from './components/OccurrenceMarkers';
 import { OsmTileLayer } from './components/OsmTileLayer';
+import { WeatherStationMarkers } from './components/WeatherStationMarkers';
 import {
   MAP_BOUNDS,
   MAP_CENTER,
@@ -15,9 +16,14 @@ import {
 type MapProps = {
   queriesINaturalist: UseQueryResult<Occurrence[]>[];
   queriesGbif: UseQueryResult<Occurrence[]>[];
+  showWeatherStations: boolean;
 };
 
-export const Map = ({ queriesINaturalist, queriesGbif }: MapProps) => {
+export const Map = ({
+  queriesINaturalist,
+  queriesGbif,
+  showWeatherStations,
+}: MapProps) => {
   const queries = [...queriesINaturalist, ...queriesGbif];
   const occurrences = queries.flatMap((q) => q.data ?? []);
   const isFetching = queries.some((q) => q.isFetching);
@@ -35,6 +41,7 @@ export const Map = ({ queriesINaturalist, queriesGbif }: MapProps) => {
       >
         <OsmTileLayer />
         <OccurrenceMarkers occurrences={occurrences} />
+        {showWeatherStations && <WeatherStationMarkers />}
       </MapContainer>
       {isFetching && <FetchingIndicator />}
     </div>
