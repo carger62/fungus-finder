@@ -5,6 +5,8 @@ export const useGetWeatherStations = () =>
   useQuery({
     queryKey: ['weatherStations'],
     queryFn: fetchWeatherStations,
-    // Stations rarely change and the backend caches them for 24 h
+    // Stations rarely change, so fetch them once per page load. `gcTime` keeps
+    // them while the layer is switched off.
     staleTime: Infinity,
+    gcTime: Infinity,
   });

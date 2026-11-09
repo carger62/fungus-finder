@@ -5,10 +5,13 @@ import { fetchOccurrences } from '../api/occurrences.api';
 export const useGetOccurrences = () => {
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
 
+  // Users toggle species often during short visits, so cached data is never
+  // refetched. It is only dropped 30 min after deselecting (`gcTime` in main.tsx).
   const queriesINaturalist = useQueries({
     queries: selectedNames.map((scientificName) => ({
       queryKey: ['occurrences', 'inaturalist', scientificName],
       queryFn: () => fetchOccurrences('inaturalist', scientificName),
+      staleTime: Infinity,
     })),
   });
 
@@ -16,6 +19,7 @@ export const useGetOccurrences = () => {
     queries: selectedNames.map((scientificName) => ({
       queryKey: ['occurrences', 'gbif', scientificName],
       queryFn: () => fetchOccurrences('gbif', scientificName),
+      staleTime: Infinity,
     })),
   });
 
