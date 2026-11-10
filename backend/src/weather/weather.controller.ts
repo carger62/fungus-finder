@@ -1,4 +1,4 @@
-import type { LocationWeather, WeatherStation } from '@fungus-finder/shared';
+import type { LocationWeather } from '@fungus-finder/shared';
 import {
   BadRequestException,
   Controller,
@@ -12,11 +12,6 @@ import { WeatherService } from './weather.service';
 @Controller('weather')
 export class WeatherController {
   constructor(private readonly weatherService: WeatherService) {}
-
-  @Get('stations')
-  findStations(): Promise<WeatherStation[]> {
-    return this.weatherService.findStations();
-  }
 
   @Get()
   findWeather(

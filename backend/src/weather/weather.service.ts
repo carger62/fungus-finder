@@ -1,23 +1,19 @@
-import type { LocationWeather, WeatherStation } from '@fungus-finder/shared';
+import type { LocationWeather } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable } from '@nestjs/common';
 
 import type { CacheEntry } from '../common/interfaces/cacheEntry.interface';
 import type {
-  BrightSkySource,
   BrightSkyWeather,
   HourValue,
 } from './interfaces/brightSky.interface';
 import type { DayRange, MeasuredHour } from './interfaces/weather.interface';
 import {
-  ACTIVE_WITHIN_DAYS,
   BRIGHT_SKY_API,
   DAY_MS,
   LAST_WEEK,
   MIN_COVERAGE,
   RAIN_LAG,
   REQUEST_TIMEOUT_MS,
-  SEARCH_AREA,
-  STATIONS_CACHE_TTL,
   WEATHER_CACHE_TTL,
 } from './weather.constants';
 
@@ -114,71 +110,10 @@ const min = (values: number[] | null) =>
 
 @Injectable()
 export class WeatherService {
-  private stationsCache: CacheEntry<WeatherStation[]> | undefined;
   private readonly weatherCache = new Map<
     string,
     CacheEntry<LocationWeather>
   >();
-
-  async findStations(): Promise<WeatherStation[]> {
-    if (isCached(this.stationsCache, STATIONS_CACHE_TTL)) {
-      return this.stationsCache.data;
-    }
-
-    const { sources } = await brightSkyGet<{ sources: BrightSkySource[] }>(
-      '/sources',
-      {
-        lat: String(SEARCH_AREA.lat),
-        lon: String(SEARCH_AREA.lon),
-        max_dist: String(SEARCH_AREA.maxDistMeters),
-      },
-    );
-
-    const activeSince = Date.now() - ACTIVE_WITHIN_DAYS * DAY_MS;
-    const seenStationIds = new Set<string>();
-
-    const activeStations = sources.filter(
-      (s): s is BrightSkySource & { wmo_station_id: string } => {
-        const isActive =
-          s.last_record !== null &&
-          new Date(s.last_record).getTime() >= activeSince;
-        // Main stations have a 5 digit WMO id
-        const isMainStation = s.wmo_station_id?.length === 5;
-
-        // SYNOP stations report measured values every hour
-        if (
-          s.observation_type !== 'synop' ||
-          !isActive ||
-          !isMainStation ||
-          s.wmo_station_id === null
-        ) {
-          return false;
-        }
-
-        // A station can have several entries; keep only the first valid one.
-        // Registered after the checks, so an invalid entry can't block the
-        // station's valid entry.
-        if (seenStationIds.has(s.wmo_station_id)) {
-          return false;
-        }
-        seenStationIds.add(s.wmo_station_id);
-
-        return true;
-      },
-    );
-
-    // Bright Sky calls longitude `lon`, our types use `lng`
-    const stations: WeatherStation[] = activeStations.map((s) => ({
-      id: s.id,
-      wmoStationId: s.wmo_station_id,
-      name: s.station_name,
-      lat: s.lat,
-      lng: s.lon,
-    }));
-
-    this.stationsCache = { data: stations, ts: Date.now() };
-    return stations;
-  }
 
   async findWeather(rawLat: number, rawLng: number): Promise<LocationWeather> {
     const lat = roundTwoDecimals(rawLat);

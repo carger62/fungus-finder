@@ -64,14 +64,6 @@ export interface Occurrence {
   month?: number;
 }
 
-export interface WeatherStation {
-  id: number;
-  wmoStationId: string;
-  name: string;
-  lat: number;
-  lng: number;
-}
-
 export interface LocationWeather {
   /** Rounded to 2 decimals, as used for the query */
   lat: number;
