@@ -66,7 +66,24 @@ export interface Occurrence {
 
 export interface WeatherStation {
   id: number;
+  wmoStationId: string;
   name: string;
   lat: number;
   lng: number;
+}
+
+export interface LocationWeather {
+  /** Rounded to 2 decimals, as used for the query */
+  lat: number;
+  lng: number;
+  /** °C, mean of the last 7 days; null if too many hours have no value */
+  tempMean7d: number | null;
+  /** °C, lowest value of the last 7 days; shows frost nights */
+  tempMin7d: number | null;
+  /** %, mean relative humidity of the last 7 days */
+  humidityMean7d: number | null;
+  /** mm 5–15 days ago; mushrooms fruit about 1–2 weeks after rain */
+  precipLagged: number | null;
+  /** ISO timestamp */
+  fetchedAt: string;
 }
