@@ -6,5 +6,3 @@ export interface OccurrenceProvider {
   readonly source: OccurrenceSource;
   findOccurrences(scientificName: string): Promise<Occurrence[]>;
 }
-
-export const OCCURRENCE_PROVIDERS = Symbol('OCCURRENCE_PROVIDERS');

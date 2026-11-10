@@ -1,9 +1,7 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import {
-  OCCURRENCE_PROVIDERS,
-  type OccurrenceProvider,
-} from './providers/occurrenceProvider.interface';
+import type { OccurrenceProvider } from './interfaces/occurrenceProvider.interface';
+import { OCCURRENCE_PROVIDERS } from './occurrences.constants';
 
 @Injectable()
 export class OccurrencesService {

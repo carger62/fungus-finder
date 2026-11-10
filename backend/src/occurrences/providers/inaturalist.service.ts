@@ -1,15 +1,18 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { dedupeByCoordinates } from './dedupeOccurrences.utils';
-import type { OccurrenceProvider } from './occurrenceProvider.interface';
-
-const INATURALIST_API = 'https://api.inaturalist.org/v1';
-// Brandenburg bounding box
-const BOUNDS = { swlat: 51.35, swlng: 11.25, nelat: 53.6, nelng: 14.8 };
-const CACHE_TTL = 24 * 60 * 60 * 1000;
-const PER_PAGE = 200; // iNaturalist maximum
-const MAX_PAGES = 50; // iNaturalist only serves the first 10,000 results via `page`
-const PAGE_DELAY_MS = 1000; // iNaturalist asks for max ~1 request per second
+import type { CacheEntry } from '../../common/interfaces/cacheEntry.interface';
+import type { INaturalistObservationPage } from '../interfaces/inaturalist.interface';
+import type { OccurrenceProvider } from '../interfaces/occurrenceProvider.interface';
+import {
+  INATURALIST_API,
+  INATURALIST_BOUNDS,
+  INATURALIST_MAX_PAGES,
+  INATURALIST_PAGE_DELAY_MS,
+  INATURALIST_PER_PAGE,
+  OCCURRENCE_CACHE_TTL,
+  REQUEST_TIMEOUT_MS,
+} from '../occurrences.constants';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -17,25 +20,22 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export class INaturalistService implements OccurrenceProvider {
   readonly source = 'inaturalist';
   private readonly logger = new Logger(INaturalistService.name);
-  private readonly cache = new Map<
-    string,
-    { data: Occurrence[]; ts: number }
-  >();
+  private readonly cache = new Map<string, CacheEntry<Occurrence[]>>();
 
   async findOccurrences(scientificName: string): Promise<Occurrence[]> {
     const hit = this.cache.get(scientificName);
-    if (hit && Date.now() - hit.ts < CACHE_TTL) {
+    if (hit && Date.now() - hit.ts < OCCURRENCE_CACHE_TTL) {
       return hit.data;
     }
 
     const params = new URLSearchParams({
       taxon_name: scientificName,
-      swlat: String(BOUNDS.swlat),
-      swlng: String(BOUNDS.swlng),
-      nelat: String(BOUNDS.nelat),
-      nelng: String(BOUNDS.nelng),
+      swlat: String(INATURALIST_BOUNDS.swlat),
+      swlng: String(INATURALIST_BOUNDS.swlng),
+      nelat: String(INATURALIST_BOUNDS.nelat),
+      nelng: String(INATURALIST_BOUNDS.nelng),
       quality_grade: 'research',
-      per_page: String(PER_PAGE),
+      per_page: String(INATURALIST_PER_PAGE),
       order: 'desc',
       order_by: 'observed_on',
       geo: 'true',
@@ -44,30 +44,30 @@ export class INaturalistService implements OccurrenceProvider {
 
     // Fetch page by page until we have all results
     const results: Record<string, unknown>[] = [];
-    for (let page = 1; page <= MAX_PAGES; page++) {
+    for (let page = 1; page <= INATURALIST_MAX_PAGES; page++) {
       if (page > 1) {
-        await sleep(PAGE_DELAY_MS);
+        await sleep(INATURALIST_PAGE_DELAY_MS);
       }
       params.set('page', String(page));
 
       const res = await fetch(`${INATURALIST_API}/observations?${params}`, {
         headers: { Accept: 'application/json' },
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
 
       if (!res.ok) {
         throw new BadGatewayException(`iNaturalist responded ${res.status}`);
       }
 
-      const data = (await res.json()) as {
-        total_results?: number;
-        results?: Record<string, unknown>[];
-      };
+      const data = (await res.json()) as INaturalistObservationPage;
       const pageResults = data.results ?? [];
       results.push(...pageResults);
 
       const total = data.total_results ?? 0;
-      if (pageResults.length < PER_PAGE || results.length >= total) {
+      if (
+        pageResults.length < INATURALIST_PER_PAGE ||
+        results.length >= total
+      ) {
         break;
       }
     }

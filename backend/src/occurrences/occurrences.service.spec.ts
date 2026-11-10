@@ -1,9 +1,10 @@
 import { NotFoundException } from '@nestjs/common';
 import { OccurrencesService } from './occurrences.service';
-import type { OccurrenceProvider } from './providers/occurrenceProvider.interface';
+import type { OccurrenceSource } from '@fungus-finder/shared';
+import type { OccurrenceProvider } from './interfaces/occurrenceProvider.interface';
 
 const fakeProvider = (
-  source: string,
+  source: OccurrenceSource,
   findOccurrences = vi.fn().mockResolvedValue([]),
 ): OccurrenceProvider => ({ source, findOccurrences });
 

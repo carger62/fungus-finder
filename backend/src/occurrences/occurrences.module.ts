@@ -3,10 +3,8 @@ import { OccurrencesController } from './occurrences.controller';
 import { OccurrencesService } from './occurrences.service';
 import { GbifService } from './providers/gbif.service';
 import { INaturalistService } from './providers/inaturalist.service';
-import {
-  OCCURRENCE_PROVIDERS,
-  type OccurrenceProvider,
-} from './providers/occurrenceProvider.interface';
+import type { OccurrenceProvider } from './interfaces/occurrenceProvider.interface';
+import { OCCURRENCE_PROVIDERS } from './occurrences.constants';
 
 // One OccurrenceProvider class per external API. To add an API, add its class here.
 const PROVIDERS = [INaturalistService, GbifService];

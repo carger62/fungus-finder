@@ -1,44 +1,41 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { dedupeByCoordinates } from './dedupeOccurrences.utils';
-import type { OccurrenceProvider } from './occurrenceProvider.interface';
-
-const GBIF_API = 'https://api.gbif.org/v1';
-
-// Brandenburg bounding polygon (WGS84)
-const BRAND_WKT =
-  'POLYGON((11.25 51.35,14.80 51.35,14.80 53.60,11.25 53.60,11.25 51.35))';
-const CACHE_TTL = 24 * 60 * 60 * 1000;
-const PAGE_SIZE = 300; // GBIF maximum
-const MAX_PAGES = 20; // safety cap: 6,000 records
-const INATURALIST_DATASET_KEY = '50c9509d-22c7-4a22-a47d-8c48425ef4a7';
+import type { CacheEntry } from '../../common/interfaces/cacheEntry.interface';
+import type {
+  GbifOccurrencePage,
+  GbifSpeciesMatch,
+} from '../interfaces/gbif.interface';
+import type { OccurrenceProvider } from '../interfaces/occurrenceProvider.interface';
+import {
+  GBIF_API,
+  GBIF_BRANDENBURG_WKT,
+  GBIF_INATURALIST_DATASET_KEY,
+  GBIF_MATCH_TIMEOUT_MS,
+  GBIF_MAX_PAGES,
+  GBIF_PAGE_SIZE,
+  OCCURRENCE_CACHE_TTL,
+  REQUEST_TIMEOUT_MS,
+} from '../occurrences.constants';
 
 @Injectable()
 export class GbifService implements OccurrenceProvider {
   readonly source = 'gbif';
 
   private readonly logger = new Logger(GbifService.name);
-  private readonly cache = new Map<
-    string,
-    { data: Occurrence[]; ts: number }
-  >();
+  private readonly cache = new Map<string, CacheEntry<Occurrence[]>>();
 
   private async getTaxonKey(scientificName: string): Promise<number | null> {
     const res = await fetch(
       `${GBIF_API}/species/match?name=${encodeURIComponent(scientificName)}`,
-      { signal: AbortSignal.timeout(10_000) },
+      { signal: AbortSignal.timeout(GBIF_MATCH_TIMEOUT_MS) },
     );
 
     if (!res.ok) {
       throw new BadGatewayException(`Gbif responded ${res.status}`);
     }
 
-    const data = (await res.json()) as {
-      usageKey?: number;
-      acceptedUsageKey?: number;
-      matchType?: string;
-      rank?: string;
-    };
+    const data = (await res.json()) as GbifSpeciesMatch;
 
     // GBIF falls back to a genus or kingdom (HIGHERRANK) for unknown names,
     // which would load every record of that group. Only accept species matches.
@@ -53,7 +50,7 @@ export class GbifService implements OccurrenceProvider {
 
   async findOccurrences(scientificName: string): Promise<Occurrence[]> {
     const hit = this.cache.get(scientificName);
-    if (hit && Date.now() - hit.ts < CACHE_TTL) {
+    if (hit && Date.now() - hit.ts < OCCURRENCE_CACHE_TTL) {
       return hit.data;
     }
 
@@ -65,38 +62,35 @@ export class GbifService implements OccurrenceProvider {
     const baseUrl =
       `${GBIF_API}/occurrence/search` +
       `?taxonKey=${taxonKey}` +
-      `&geometry=${encodeURIComponent(BRAND_WKT)}` +
+      `&geometry=${encodeURIComponent(GBIF_BRANDENBURG_WKT)}` +
       `&hasCoordinate=true&occurrenceStatus=PRESENT&hasGeospatialIssue=false` +
-      `&limit=${PAGE_SIZE}` +
+      `&limit=${GBIF_PAGE_SIZE}` +
       `&coordinateUncertaintyInMeters=0,1000` + // only fairly precise points
       `&distanceFromCentroidInMeters=2000,*`; // skip county/country centroids
 
     // Fetch page by page until we have all results
     const results: Record<string, unknown>[] = [];
-    for (let page = 0; page < MAX_PAGES; page++) {
-      const res = await fetch(`${baseUrl}&offset=${page * PAGE_SIZE}`, {
-        signal: AbortSignal.timeout(15_000),
+    for (let page = 0; page < GBIF_MAX_PAGES; page++) {
+      const res = await fetch(`${baseUrl}&offset=${page * GBIF_PAGE_SIZE}`, {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
 
       if (!res.ok) {
         throw new BadGatewayException(`Gbif responded ${res.status}`);
       }
 
-      const data = (await res.json()) as {
-        results?: Record<string, unknown>[];
-        endOfRecords?: boolean;
-      };
+      const data = (await res.json()) as GbifOccurrencePage;
       const pageResults = data.results ?? [];
       results.push(...pageResults);
 
-      if (data.endOfRecords || pageResults.length < PAGE_SIZE) {
+      if (data.endOfRecords || pageResults.length < GBIF_PAGE_SIZE) {
         break;
       }
     }
 
     const occurrences: Occurrence[] = dedupeByCoordinates(
       results
-        .filter((r) => r.datasetKey !== INATURALIST_DATASET_KEY)
+        .filter((r) => r.datasetKey !== GBIF_INATURALIST_DATASET_KEY)
         .filter(
           (r) => r.decimalLatitude !== null && r.decimalLongitude !== null,
         )

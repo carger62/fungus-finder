@@ -127,6 +127,8 @@ export const DetailItem = ({ label, children, className }: DetailItemProps) => (
 
 - File names follow the `<camelCaseName>.<type>.ts` pattern: `gbif.service.ts`, `occurrenceProvider.interface.ts`.
 - One module per resource (`mushrooms/`, `occurrences/`). External data sources implement `OccurrenceProvider` and register via `OCCURRENCE_PROVIDERS`.
+- Interfaces and types live in `<module>/interfaces/<name>.interface.ts`, constants in `<module>/<module>.constants.ts`, not inside services or controllers.
+  Constants of one provider get its prefix (`GBIF_PAGE_SIZE`). Interfaces used by several modules go to `src/common/interfaces/` (`CacheEntry`).
 - Providers cache responses in memory (24 h) and dedupe them before caching (`dedupeByCoordinates`).
 - Tests sit next to the code as `*.spec.ts`. Mock `fetch` with `vi.stubGlobal`, never call real APIs. E2E tests live in `backend/test/`.
 
