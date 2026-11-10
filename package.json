@@ -14,8 +14,8 @@
     "build": "bun run --filter '*' build",
     "test": "bun run --filter '*' test",
     "lint": "bun run --filter '*' lint",
-    "format": "bun --bun prettier --write \"{frontend,backend,shared}/src/**/*.{ts,tsx}\" \"backend/test/**/*.ts\"",
-    "format:check": "bun --bun prettier --check \"{frontend,backend,shared}/src/**/*.{ts,tsx}\" \"backend/test/**/*.ts\""
+    "format": "bun --bun prettier --write \"{frontend,backend,shared}/src/**/*.{ts,tsx}\" \"backend/{test,scripts}/**/*.ts\"",
+    "format:check": "bun --bun prettier --check \"{frontend,backend,shared}/src/**/*.{ts,tsx}\" \"backend/{test,scripts}/**/*.ts\""
   },
   "devDependencies": {
     "prettier": "^3.4.2"

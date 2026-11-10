@@ -14,13 +14,8 @@ export type Tree =
   | 'pappel'
   | 'lärche'
   | 'ahorn'
-  | 'hainbuche'
   | 'weide'
-  | 'linde'
-  | 'tanne'
-  | 'apfel'
-  | 'birne'
-  | 'holunder';
+  | 'obst';
 
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -46,7 +41,6 @@ export interface Mushroom {
   treeWeight: number;
   landWeight: number;
   waterPreference?: WaterPreference;
-  preferredCec?: Richness;
   preferredSoc?: Richness;
   orchardPreference: boolean;
   moistureSensitivity: Sensitivity;
@@ -62,6 +56,26 @@ export interface Occurrence {
   lng: number;
   year?: number;
   month?: number;
+}
+
+/** Static site data of one grid cell, built by `backend/scripts/geodata` */
+export interface CellGeodata {
+  /** `${lat}_${lng}` with 3 decimals */
+  id: string;
+  lat: number;
+  lng: number;
+  /** Most important first, max 4; [] = no tree stands in the cell */
+  treeSpecies: Tree[];
+  /** null = only built-up or special biotopes in the cell */
+  landType: LandType | null;
+  /** pH (topsoil 0–5 cm); null = no soil data, e.g. water or sealed ground */
+  phValue: number | null;
+  /** g/kg */
+  soc: number | null;
+  /** km to the nearest lake or river; 0 = inside the cell; capped at 20 */
+  waterDistKm: number;
+  /** km to the nearest orchard meadow (Streuobst); 0 = inside the cell; capped at 20 */
+  orchardDistKm: number;
 }
 
 export interface LocationWeather {
