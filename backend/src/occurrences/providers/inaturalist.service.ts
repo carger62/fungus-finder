@@ -1,6 +1,5 @@
 import type { Occurrence } from '@fungus-finder/shared';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
-import { dedupeByCoordinates } from './dedupeOccurrences.utils';
 import type { CacheEntry } from '../../common/interfaces/cacheEntry.interface';
 import type { INaturalistObservationPage } from '../interfaces/inaturalist.interface';
 import type { OccurrenceProvider } from '../interfaces/occurrenceProvider.interface';
@@ -13,6 +12,7 @@ import {
   OCCURRENCE_CACHE_TTL,
   REQUEST_TIMEOUT_MS,
 } from '../occurrences.constants';
+import { dedupeByCoordinates } from './dedupeOccurrences.utils';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
