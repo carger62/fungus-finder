@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
-import { GeoDataController } from './geodata.controller';
-import { GeoDataService } from './geodata.service';
+import { GeodataController } from './geodata.controller';
+import { GeodataService } from './geodata.service';
 
 @Module({
-  controllers: [GeoDataController],
-  providers: [GeoDataService],
+  controllers: [GeodataController],
+  providers: [GeodataService],
 })
-export class GeoDataModule {}
+export class GeodataModule {}

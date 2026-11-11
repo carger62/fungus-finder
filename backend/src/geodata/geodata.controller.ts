@@ -1,15 +1,12 @@
-import { Controller, Get, Param } from '@nestjs/common';
-import { GeoDataService } from './geodata.service';
+import { Controller, Get } from '@nestjs/common';
+import { GeodataService } from './geodata.service';
 
 @Controller('geodata')
-export class GeoDataController {
-  constructor(private readonly geoDataService: GeoDataService) {}
+export class GeodataController {
+  constructor(private readonly geoDataService: GeodataService) {}
 
-  @Get(':lat/:lng')
-  findGeoDataByCoordinates(
-    @Param('lat') lat: number,
-    @Param('lng') lng: number,
-  ) {
-    return this.geoDataService.findByCoordinates(lat, lng);
+  @Get()
+  findAll() {
+    return this.geoDataService.findAll();
   }
 }
