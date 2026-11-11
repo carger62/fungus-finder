@@ -3,6 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import 'leaflet/styles.css';
 import { MapContainer } from 'react-leaflet';
 import { FetchingIndicator } from './components/FetchingIndicator';
+import { GeodataLayer } from './components/GeoDataLayer';
 import { OccurrenceMarkers } from './components/OccurrenceMarkers';
 import { OsmTileLayer } from './components/OsmTileLayer';
 import {
@@ -25,6 +26,7 @@ export const Map = ({ queriesINaturalist, queriesGbif }: MapProps) => {
   return (
     // `isolate` keeps Leaflet's high z-indexes from covering dialogs/sheets
     <div className='relative isolate h-full w-full'>
+      <GeodataLayer />
       <MapContainer
         className='h-full w-full'
         center={MAP_CENTER}
