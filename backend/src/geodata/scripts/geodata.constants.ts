@@ -1,4 +1,8 @@
-import type { LandType, Tree } from '@fungus-finder/shared';
+import {
+  GRID_FIRST_CELL_CENTER,
+  type LandType,
+  type Tree,
+} from '@fungus-finder/shared';
 import type { BoundingBox, SoilProperty } from './interfaces/geodata.interface';
 
 // Biotoptypen- und Landnutzungskartierung (CIR), © Landesamt für Umwelt Brandenburg, dl-de/by-2.0
@@ -20,14 +24,11 @@ export const SOIL_NODATA = 0;
 export const SOIL_FACTOR = 0.1;
 
 export const BRANDENBURG_BBOX: BoundingBox = {
-  minLat: 51.35,
-  minLng: 11.25,
+  minLat: GRID_FIRST_CELL_CENTER.lat,
+  minLng: GRID_FIRST_CELL_CENTER.lng,
   maxLat: 53.6,
   maxLng: 14.8,
 };
-// About 2.8 km × 2.4 km per cell
-export const LAT_STEP = 0.025;
-export const LNG_STEP = 0.035;
 
 export const CONCURRENCY = 5;
 export const REQUEST_TIMEOUT_MS = 60_000;

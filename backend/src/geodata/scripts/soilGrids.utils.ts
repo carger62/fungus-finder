@@ -1,3 +1,4 @@
+import type { LatLng } from '@fungus-finder/shared';
 import { fromArrayBuffer } from 'geotiff';
 import {
   BRANDENBURG_BBOX,
@@ -9,7 +10,6 @@ import {
   SOIL_NODATA,
 } from './geodata.constants';
 import type {
-  LatLng,
   SoilProperty,
   SoilRaster,
   SoilRasters,

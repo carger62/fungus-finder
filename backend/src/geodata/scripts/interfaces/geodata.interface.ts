@@ -1,7 +1,4 @@
-export interface LatLng {
-  lat: number;
-  lng: number;
-}
+import type { LatLng } from '@fungus-finder/shared';
 
 export interface GridCell extends LatLng {
   id: string;

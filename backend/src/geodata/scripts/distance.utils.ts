@@ -1,5 +1,6 @@
+import type { LatLng } from '@fungus-finder/shared';
 import { MAX_DIST_KM } from './geodata.constants';
-import type { BoundingBox, LatLng } from './interfaces/geodata.interface';
+import type { BoundingBox } from './interfaces/geodata.interface';
 
 const EARTH_RADIUS_KM = 6371;
 const toRad = (deg: number): number => (deg * Math.PI) / 180;

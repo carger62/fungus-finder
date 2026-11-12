@@ -93,3 +93,22 @@ export interface LocationWeather {
   /** ISO timestamp */
   fetchedAt: string;
 }
+
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+// Geodata grid: cell centres lie at GRID_FIRST_CELL_CENTER + n * cell size.
+// Changing these values requires `bun run download:geodata`, otherwise ids no longer match geodata.json.
+
+// Centre (not corner) of the south-west cell of the Brandenburg bounding box
+export const GRID_FIRST_CELL_CENTER: LatLng = { lat: 51.35, lng: 11.25 };
+// In degrees; 0.025° lat × 0.035° lng ≈ 2.8 km × 2.4 km (h × w), roughly square at 52° N
+export const GRID_CELL_HEIGHT = 0.025;
+export const GRID_CELL_WIDTH = 0.035;
+
+// Single definition of CellGeodata.id ("52.400_13.070"); the backend writes it, the frontend looks it up.
+// toFixed(3) also strips float noise such as 52.400000000000006.
+export const cellId = ({ lat, lng }: LatLng): string =>
+  `${lat.toFixed(3)}_${lng.toFixed(3)}`;

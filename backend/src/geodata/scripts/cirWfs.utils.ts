@@ -1,8 +1,8 @@
+import type { LatLng } from '@fungus-finder/shared';
+import { GRID_CELL_HEIGHT, GRID_CELL_WIDTH } from '@fungus-finder/shared';
 import {
   CIR_FEATURE_TYPE,
   CIR_WFS_URL,
-  LAT_STEP,
-  LNG_STEP,
   MAX_FEATURES,
   REQUEST_TIMEOUT_MS,
   RETRIES,
@@ -10,7 +10,7 @@ import {
   WGS84_CRS,
 } from './geodata.constants';
 import { boundingBoxOf, parsePosList, ringAreaM2 } from './geometry.utils';
-import type { CirFeature, LatLng } from './interfaces/geodata.interface';
+import type { CirFeature } from './interfaces/geodata.interface';
 
 const FEATURE_MEMBER_RE = /<gml:featureMember>([\s\S]*?)<\/gml:featureMember>/g;
 // Each polygon has one exterior ring and any number of interior rings (holes)
@@ -55,10 +55,10 @@ export const fetchXml = async (url: string): Promise<string> => {
 // The biotope polygons that touch the cell's box, with only the fields we need
 export const cirUrlForCell = ({ lat, lng }: LatLng): string => {
   const cellBox = [
-    lat - LAT_STEP / 2,
-    lng - LNG_STEP / 2,
-    lat + LAT_STEP / 2,
-    lng + LNG_STEP / 2,
+    lat - GRID_CELL_HEIGHT / 2,
+    lng - GRID_CELL_WIDTH / 2,
+    lat + GRID_CELL_HEIGHT / 2,
+    lng + GRID_CELL_WIDTH / 2,
   ]
     .map((v) => v.toFixed(4))
     .join(',');
