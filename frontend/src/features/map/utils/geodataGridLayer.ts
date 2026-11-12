@@ -1,4 +1,4 @@
-import type { CellGeodata } from '@fungus-finder/shared';
+import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import type { Coords, DoneCallback, GridLayerOptions } from 'leaflet';
 import { GridLayer } from 'leaflet';
 import { createTileCanvas, drawCellsOnTile } from './gridtile.utils';

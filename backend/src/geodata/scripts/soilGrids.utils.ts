@@ -1,4 +1,4 @@
-import type { LatLng } from '@fungus-finder/shared';
+import type { LatLng } from '@fungus-finder/shared/interfaces';
 import { fromArrayBuffer } from 'geotiff';
 import {
   BRANDENBURG_BBOX,

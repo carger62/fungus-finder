@@ -1,4 +1,4 @@
-import type { Occurrence } from '@fungus-finder/shared';
+import type { Occurrence } from '@fungus-finder/shared/interfaces';
 
 /**
  * Keeps one occurrence per coordinate pair.

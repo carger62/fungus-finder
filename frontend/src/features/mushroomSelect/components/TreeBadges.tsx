@@ -1,4 +1,4 @@
-import type { Tree } from '@fungus-finder/shared';
+import type { Tree } from '@fungus-finder/shared/interfaces';
 import { Badge } from '@/components/ui/Badge';
 
 type TreeBadgesProps = {

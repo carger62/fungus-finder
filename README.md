@@ -7,7 +7,7 @@ The project is Bun-only: every script runs on the Bun runtime (`bun --bun …`),
 ```
 frontend/   React app (Vite) – http://localhost:5173
 backend/    NestJS API      – http://localhost:3000/api
-shared/     @fungus-finder/shared – types (and later code) used by both apps
+shared/     @fungus-finder/shared – types, constants and utils used by both apps
 ```
 
 ## Setup
@@ -47,10 +47,12 @@ bun run --filter backend test  # backend tests only (Vitest)
 `shared/` is the workspace package `@fungus-finder/shared`. Put anything that both apps need here, such as the `Mushroom` type:
 
 ```ts
-import type { Mushroom } from "@fungus-finder/shared";
+import type { Mushroom } from "@fungus-finder/shared/interfaces";
+import { GRID_CELL_HEIGHT } from "@fungus-finder/shared/constants";
+import { cellId } from "@fungus-finder/shared/utils";
 ```
 
-- Source lives in `shared/src/` and is exported from `shared/src/index.ts`.
+- Source lives in `shared/src/` in `shared.interface.ts`, `shared.constants.ts` and `shared.utils.ts`. There is no `index.ts`: each file is exposed as a subpath through `exports` in `shared/package.json`.
 - `tsc` compiles it to `shared/dist/` (`.js` + `.d.ts`). The apps import the built files, not the source, so rebuild after changing it (`bun run build:shared`, or keep `bun run watch:shared` running).
 - `dist/` is git-ignored. It is created by `bun install`, `bun run dev` and `bun run build`.
 - To use it in another workspace, add `"@fungus-finder/shared": "workspace:*"` to that workspace's dependencies and run `bun install`.

@@ -1,9 +1,9 @@
-import type { LatLng } from '@fungus-finder/shared';
+import type { LatLng } from '@fungus-finder/shared/interfaces';
 import {
-  cellId,
   GRID_CELL_HEIGHT,
   GRID_CELL_WIDTH,
-} from '@fungus-finder/shared';
+} from '@fungus-finder/shared/constants';
+import { cellId } from '@fungus-finder/shared/utils';
 import { BRANDENBURG_BBOX } from './geodata.constants';
 import type { GridCell } from './interfaces/geodata.interface';
 

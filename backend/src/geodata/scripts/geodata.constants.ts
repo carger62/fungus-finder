@@ -1,8 +1,5 @@
-import {
-  GRID_FIRST_CELL_CENTER,
-  type LandType,
-  type Tree,
-} from '@fungus-finder/shared';
+import type { LandType, Tree } from '@fungus-finder/shared/interfaces';
+import { GRID_FIRST_CELL_CENTER } from '@fungus-finder/shared/constants';
 import type { BoundingBox, SoilProperty } from './interfaces/geodata.interface';
 
 // Biotoptypen- und Landnutzungskartierung (CIR), © Landesamt für Umwelt Brandenburg, dl-de/by-2.0

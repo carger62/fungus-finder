@@ -1,5 +1,5 @@
 import { useMushroomsByName } from '../hooks/useMushroomsByName';
-import type { Occurrence } from '@fungus-finder/shared';
+import type { Occurrence } from '@fungus-finder/shared/interfaces';
 import { OccurrenceMarker } from './OccurrenceMarker';
 
 type OccurrenceMarkersProps = {

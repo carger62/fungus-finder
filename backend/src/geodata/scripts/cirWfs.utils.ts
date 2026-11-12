@@ -1,5 +1,8 @@
-import type { LatLng } from '@fungus-finder/shared';
-import { GRID_CELL_HEIGHT, GRID_CELL_WIDTH } from '@fungus-finder/shared';
+import type { LatLng } from '@fungus-finder/shared/interfaces';
+import {
+  GRID_CELL_HEIGHT,
+  GRID_CELL_WIDTH,
+} from '@fungus-finder/shared/constants';
 import {
   CIR_FEATURE_TYPE,
   CIR_WFS_URL,

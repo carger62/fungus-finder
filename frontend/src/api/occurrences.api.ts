@@ -1,4 +1,7 @@
-import type { Occurrence, OccurrenceSource } from '@fungus-finder/shared';
+import type {
+  Occurrence,
+  OccurrenceSource,
+} from '@fungus-finder/shared/interfaces';
 
 export const fetchOccurrences = async (
   source: OccurrenceSource,

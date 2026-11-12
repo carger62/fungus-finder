@@ -1,4 +1,4 @@
-import type { Mushroom } from '@fungus-finder/shared';
+import type { Mushroom } from '@fungus-finder/shared/interfaces';
 import { Collapsible, CollapsibleContent } from '@/components/ui/Collapsible';
 import { InfoToggleButton } from './InfoToggleButton';
 import { MushroomDetails } from './MushroomDetails';

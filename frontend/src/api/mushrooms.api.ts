@@ -1,4 +1,4 @@
-import type { Mushroom } from '@fungus-finder/shared';
+import type { Mushroom } from '@fungus-finder/shared/interfaces';
 
 export const fetchMushrooms = async (): Promise<Mushroom[]> => {
   const res = await fetch('/api/mushrooms');

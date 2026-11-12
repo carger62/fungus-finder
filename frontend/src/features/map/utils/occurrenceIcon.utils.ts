@@ -1,4 +1,4 @@
-import type { OccurrenceSource } from '@fungus-finder/shared';
+import type { OccurrenceSource } from '@fungus-finder/shared/interfaces';
 import { DivIcon } from 'leaflet';
 import { SOURCE_META } from './sourceMeta.utils';
 

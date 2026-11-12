@@ -1,4 +1,4 @@
-import type { Mushroom } from '@fungus-finder/shared';
+import type { Mushroom } from '@fungus-finder/shared/interfaces';
 import { MushroomListItem } from './MushroomListItem';
 
 type MushroomListProps = {

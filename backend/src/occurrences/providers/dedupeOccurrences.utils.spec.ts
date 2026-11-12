@@ -1,4 +1,4 @@
-import type { Occurrence } from '@fungus-finder/shared';
+import type { Occurrence } from '@fungus-finder/shared/interfaces';
 import { dedupeByCoordinates } from './dedupeOccurrences.utils';
 
 const occurrence = (lat: number, lng: number, year: number): Occurrence => ({

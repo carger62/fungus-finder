@@ -1,4 +1,4 @@
-import type { Month } from '@fungus-finder/shared';
+import type { Month } from '@fungus-finder/shared/interfaces';
 
 const MONTH_NAMES = [
   'Jan',

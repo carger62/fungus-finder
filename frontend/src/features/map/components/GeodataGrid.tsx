@@ -1,4 +1,4 @@
-import type { CellGeodata } from '@fungus-finder/shared';
+import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import type { LayerProps } from '@react-leaflet/core';
 import {
   createElementObject,

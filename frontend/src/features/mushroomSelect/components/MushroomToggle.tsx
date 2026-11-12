@@ -1,4 +1,4 @@
-import type { Mushroom } from '@fungus-finder/shared';
+import type { Mushroom } from '@fungus-finder/shared/interfaces';
 import { ColorDot } from '@/components/mushroom/ColorDot';
 import { MushroomName } from '@/components/mushroom/MushroomName';
 import { Checkbox } from '@/components/ui/Checkbox';

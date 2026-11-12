@@ -3,12 +3,18 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+    "./interfaces": {
+      "types": "./dist/shared.interface.d.ts",
+      "default": "./dist/shared.interface.js"
+    },
+    "./constants": {
+      "types": "./dist/shared.constants.d.ts",
+      "default": "./dist/shared.constants.js"
+    },
+    "./utils": {
+      "types": "./dist/shared.utils.d.ts",
+      "default": "./dist/shared.utils.js"
     }
   },
   "files": [

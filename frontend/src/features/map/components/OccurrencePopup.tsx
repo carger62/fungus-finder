@@ -1,4 +1,4 @@
-import type { Mushroom, Occurrence } from '@fungus-finder/shared';
+import type { Mushroom, Occurrence } from '@fungus-finder/shared/interfaces';
 import { DetailItem } from '@/components/DetailItem';
 import { DetailList } from '@/components/DetailList';
 import { MushroomName } from '@/components/mushroom/MushroomName';

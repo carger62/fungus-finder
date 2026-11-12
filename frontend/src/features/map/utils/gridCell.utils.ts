@@ -1,10 +1,10 @@
-import type { LatLng } from '@fungus-finder/shared';
+import type { LatLng } from '@fungus-finder/shared/interfaces';
 import {
-  cellId,
   GRID_CELL_HEIGHT,
   GRID_CELL_WIDTH,
   GRID_FIRST_CELL_CENTER,
-} from '@fungus-finder/shared';
+} from '@fungus-finder/shared/constants';
+import { cellId } from '@fungus-finder/shared/utils';
 
 interface CellBounds {
   south: number;

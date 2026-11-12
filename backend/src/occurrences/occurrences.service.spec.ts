@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { OccurrencesService } from './occurrences.service';
-import type { OccurrenceSource } from '@fungus-finder/shared';
+import type { OccurrenceSource } from '@fungus-finder/shared/interfaces';
 import type { OccurrenceProvider } from './interfaces/occurrenceProvider.interface';
 
 const fakeProvider = (

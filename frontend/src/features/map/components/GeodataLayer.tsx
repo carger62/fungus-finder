@@ -1,4 +1,4 @@
-import type { CellGeodata } from '@fungus-finder/shared';
+import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import { useState } from 'react';
 import { Popup, useMap, useMapEvents } from 'react-leaflet';
 import { useGetGeodata } from '../hooks/useGetGeodata';

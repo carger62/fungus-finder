@@ -1,4 +1,4 @@
-import type { Month } from '@fungus-finder/shared';
+import type { Month } from '@fungus-finder/shared/interfaces';
 import { Badge } from '@/components/ui/Badge';
 import { isInSeason } from '../utils/season.utils';
 

@@ -1,4 +1,4 @@
-import type { Occurrence } from '@fungus-finder/shared';
+import type { Occurrence } from '@fungus-finder/shared/interfaces';
 import type { UseQueryResult } from '@tanstack/react-query';
 import 'leaflet/styles.css';
 import { MapContainer } from 'react-leaflet';

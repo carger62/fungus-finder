@@ -1,4 +1,4 @@
-import type { Occurrence } from '@fungus-finder/shared';
+import type { Occurrence } from '@fungus-finder/shared/interfaces';
 import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 import { dedupeByCoordinates } from './dedupeOccurrences.utils';
 import type { CacheEntry } from '../../common/interfaces/cacheEntry.interface';

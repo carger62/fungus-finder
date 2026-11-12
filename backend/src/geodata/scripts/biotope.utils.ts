@@ -1,4 +1,4 @@
-import type { LandType } from '@fungus-finder/shared';
+import type { LandType } from '@fungus-finder/shared/interfaces';
 import {
   BIOTOPE_GROUP_LAND_TYPE,
   MIN_MAJORITY_SHARE,

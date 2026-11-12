@@ -8,7 +8,9 @@ Fungus Finder: shows mushroom finds (iNaturalist, GBIF) for Brandenburg on a map
   Scripts that call a CLI tool are prefixed with `bun --bun` (vite, tsc, nest, prettier, vitest, oxlint).
 - **frontend/**: React 19, Vite, TypeScript, Tailwind v4, shadcn/ui (radix-ui), TanStack Query, react-leaflet 5 / Leaflet 2.
 - **backend/**: NestJS 12, Vitest, global prefix `/api`, port 3000. Vite proxies `/api` in dev.
-- **shared/**: `@fungus-finder/shared` holds types used by both apps (`Mushroom`, `Occurrence`, …).
+- **shared/**: `@fungus-finder/shared` holds code used by both apps, in three files under `shared/src/`:
+  `shared.interface.ts` (types and interfaces), `shared.constants.ts`, `shared.utils.ts`.
+  Import them through subpaths: `@fungus-finder/shared/interfaces`, `/constants`, `/utils` (mapped in `shared/package.json` `exports`).
   The apps import the built `dist/`, so run `bun run build:shared` (or `watch:shared`) after changes.
 
 ## Commands
@@ -47,7 +49,8 @@ src/
   Tests add `.spec` / `.e2e-spec`: `dedupeOccurrences.utils.spec.ts`.
 - **The only exception is React components: PascalCase, matching the component name. And hooks, as they already give context due to the "use" prefix**
   Examples: `ScrollArea.tsx`, `OccurrenceMarker.tsx`, never `scroll-area.tsx`.
-- Entry files and tool configs keep their required names: `main.ts(x)`, `index.ts`, `index.css`, `vite.config.ts`, `vitest.config*.ts`.
+- Entry files and tool configs keep their required names: `main.ts(x)`, `index.css`, `vite.config.ts`, `vitest.config*.ts`.
+- **No `index.ts` / barrel files** anywhere. Import from the file that defines the code; packages expose subpaths via `exports` instead.
 - Identifiers inside the files keep their normal casing (`useGetMushrooms`, `MAP_CENTER`, `OccurrenceProvider`).
 
 ## Component rules

@@ -1,4 +1,4 @@
-import type { LatLng } from '@fungus-finder/shared';
+import type { LatLng } from '@fungus-finder/shared/interfaces';
 import type { BoundingBox } from './interfaces/geodata.interface';
 
 const METERS_PER_DEGREE = 111_320;

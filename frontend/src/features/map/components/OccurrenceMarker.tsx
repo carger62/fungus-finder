@@ -1,4 +1,4 @@
-import type { Mushroom, Occurrence } from '@fungus-finder/shared';
+import type { Mushroom, Occurrence } from '@fungus-finder/shared/interfaces';
 import { memo } from 'react';
 import { Marker, Popup } from 'react-leaflet';
 import { occurrenceIcon } from '../utils/occurrenceIcon.utils';

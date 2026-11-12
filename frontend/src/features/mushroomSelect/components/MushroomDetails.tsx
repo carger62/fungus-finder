@@ -1,4 +1,4 @@
-import type { Mushroom } from '@fungus-finder/shared';
+import type { Mushroom } from '@fungus-finder/shared/interfaces';
 import { DetailItem } from '@/components/DetailItem';
 import { DetailList } from '@/components/DetailList';
 import { Separator } from '@/components/ui/Separator';

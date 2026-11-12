@@ -1,4 +1,7 @@
-import type { Occurrence, OccurrenceSource } from '@fungus-finder/shared';
+import type {
+  Occurrence,
+  OccurrenceSource,
+} from '@fungus-finder/shared/interfaces';
 
 /** Contract every external occurrence data source (iNaturalist, GBIF, …) implements. */
 export interface OccurrenceProvider {

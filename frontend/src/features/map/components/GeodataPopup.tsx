@@ -1,7 +1,7 @@
 import { DetailItem } from '@/components/DetailItem';
 import { DetailList } from '@/components/DetailList';
 import { Separator } from '@/components/ui/Separator';
-import type { CellGeodata } from '@fungus-finder/shared';
+import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 
 type GeodataPopupProps = {
   cell: CellGeodata;

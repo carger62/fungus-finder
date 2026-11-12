@@ -1,4 +1,4 @@
-import type { Tree } from '@fungus-finder/shared';
+import type { Tree } from '@fungus-finder/shared/interfaces';
 import { biotopeGroup } from './biotope.utils';
 import {
   MAX_TREES,

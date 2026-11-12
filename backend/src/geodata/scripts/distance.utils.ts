@@ -1,4 +1,4 @@
-import type { LatLng } from '@fungus-finder/shared';
+import type { LatLng } from '@fungus-finder/shared/interfaces';
 import { MAX_DIST_KM } from './geodata.constants';
 import type { BoundingBox } from './interfaces/geodata.interface';
 

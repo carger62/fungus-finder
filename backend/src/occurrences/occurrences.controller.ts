@@ -1,4 +1,4 @@
-import type { Occurrence } from '@fungus-finder/shared';
+import type { Occurrence } from '@fungus-finder/shared/interfaces';
 import { Controller, Get, Param } from '@nestjs/common';
 import { OccurrencesService } from './occurrences.service';
 

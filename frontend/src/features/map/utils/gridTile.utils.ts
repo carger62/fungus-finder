@@ -1,4 +1,4 @@
-import type { CellGeodata } from '@fungus-finder/shared';
+import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import type { Coords, Point } from 'leaflet';
 import { EPSG3857, LatLng } from 'leaflet';
 import { cellBounds } from './gridCell.utils';

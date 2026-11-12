@@ -1,4 +1,4 @@
-import type { LocationWeather } from '@fungus-finder/shared';
+import type { LocationWeather } from '@fungus-finder/shared/interfaces';
 import {
   BadRequestException,
   Controller,

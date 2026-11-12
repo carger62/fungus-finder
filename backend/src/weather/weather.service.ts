@@ -1,4 +1,4 @@
-import type { LocationWeather } from '@fungus-finder/shared';
+import type { LocationWeather } from '@fungus-finder/shared/interfaces';
 import { BadGatewayException, Injectable } from '@nestjs/common';
 
 import type { CacheEntry } from '../common/interfaces/cacheEntry.interface';
