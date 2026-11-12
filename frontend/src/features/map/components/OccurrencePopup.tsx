@@ -1,8 +1,11 @@
-import type { Mushroom, Occurrence } from '@fungus-finder/shared/interfaces';
 import { DetailItem } from '@/components/DetailItem';
 import { DetailList } from '@/components/DetailList';
 import { MushroomName } from '@/components/mushroom/MushroomName';
 import { Separator } from '@/components/ui/Separator';
+import type { Mushroom, Occurrence } from '@fungus-finder/shared/interfaces';
+import { useGetGeodata } from '../hooks/useGetGeodata';
+import { cellIdAt } from '../utils/gridCell.utils';
+import { GeodataDetail } from './GeodataDetail';
 import { SourceBadge } from './SourceBadge';
 
 type OccurrencePopupProps = {
@@ -14,7 +17,12 @@ export const OccurrencePopup = ({
   mushroom,
   occurrence,
 }: OccurrencePopupProps) => {
-  const { month, year, source } = occurrence;
+  const { month, year, source, lat, lng } = occurrence;
+
+  const { data: cells } = useGetGeodata();
+
+  const cellId = cellIdAt({ lat, lng });
+  const geodata = cells?.find((c) => c.id === cellId);
 
   return (
     <div className='flex min-w-48 flex-col gap-2 text-sm'>
@@ -40,6 +48,12 @@ export const OccurrencePopup = ({
           {mushroom.preferredLandTypes.join(', ')}
         </DetailItem>
       </DetailList>
+      {geodata && (
+        <>
+          <Separator />
+          <GeodataDetail geodata={geodata} />
+        </>
+      )}
     </div>
   );
 };
