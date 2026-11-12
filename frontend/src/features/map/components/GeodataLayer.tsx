@@ -1,4 +1,4 @@
-import { useGetGeodata } from '../hooks/useGetGeoData';
+import { useGetGeodata } from '../hooks/useGetGeodata';
 
 export const GeodataLayer = () => {
   const { data, status } = useGetGeodata();

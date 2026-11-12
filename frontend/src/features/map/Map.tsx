@@ -3,7 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import 'leaflet/styles.css';
 import { MapContainer } from 'react-leaflet';
 import { FetchingIndicator } from './components/FetchingIndicator';
-import { GeodataLayer } from './components/GeoDataLayer';
+import { GeodataLayer } from './components/GeodataLayer';
 import { OccurrenceMarkers } from './components/OccurrenceMarkers';
 import { OsmTileLayer } from './components/OsmTileLayer';
 import {
