@@ -13,8 +13,6 @@ interface CellBounds {
   east: number;
 }
 
-export const GRID_BORDER_COLOR = '#9e9e9e';
-
 // Below this zoom a cell is under ~15 px, so the grid would only be noise
 export const GRID_MIN_ZOOM = 10;
 

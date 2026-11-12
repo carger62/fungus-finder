@@ -26,7 +26,6 @@ export const Map = ({ queriesINaturalist, queriesGbif }: MapProps) => {
   return (
     // `isolate` keeps Leaflet's high z-indexes from covering dialogs/sheets
     <div className='relative isolate h-full w-full'>
-      <GeodataLayer />
       <MapContainer
         className='h-full w-full'
         center={MAP_CENTER}
@@ -36,6 +35,7 @@ export const Map = ({ queriesINaturalist, queriesGbif }: MapProps) => {
         maxBoundsViscosity={1.0}
       >
         <OsmTileLayer />
+        <GeodataLayer />
         <OccurrenceMarkers occurrences={occurrences} />
       </MapContainer>
       {isFetching && <FetchingIndicator />}
