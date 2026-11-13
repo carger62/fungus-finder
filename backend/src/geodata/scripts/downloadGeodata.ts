@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isOrchard, isWater, landTypeFromFeatures } from './biotope.utils';
 import { fetchCirFeatures } from './cirWfs.utils';
-import { runConcurrent } from './concurrency.utils';
+import { runConcurrent } from '../../common/utils/concurrency.utils';
 import { minDistKm } from './distance.utils';
 import { CONCURRENCY } from './geodata.constants';
 import { cellsAroundCenter, getBrandenburgGrid } from './grid.utils';

@@ -5,5 +5,6 @@ import { MushroomsService } from './mushrooms.service';
 @Module({
   controllers: [MushroomsController],
   providers: [MushroomsService],
+  exports: [MushroomsService],
 })
 export class MushroomsModule {}

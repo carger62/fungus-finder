@@ -5,5 +5,6 @@ import { GeodataService } from './geodata.service';
 @Module({
   controllers: [GeodataController],
   providers: [GeodataService],
+  exports: [GeodataService],
 })
 export class GeodataModule {}
