@@ -1,0 +1,136 @@
+import type {
+  CellPrediction,
+  LocationWeather,
+  Occurrence,
+  OccurrenceSource,
+} from '@fungus-finder/shared/interfaces';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { GeodataService } from '../geodata/geodata.service';
+import type { MushroomsService } from '../mushrooms/mushrooms.service';
+import type { OccurrencesService } from '../occurrences/occurrences.service';
+import type { WeatherService } from '../weather/weather.service';
+import { SEASON_EDGE_SCORE } from './prediction.constants';
+import { cellFixture, mushroomFixture } from './prediction.fixtures';
+import { PredictionService } from './prediction.service';
+
+const { station } = vi.hoisted(() => ({
+  station: { id: 1, name: 'Test', lat: 52.4, lng: 13 },
+}));
+vi.mock('../weather/weatherStations.data', () => ({
+  WEATHER_STATIONS: [station],
+}));
+
+describe('PredictionService.calculatePrediction', () => {
+  // Season Aug–Oct
+  const mushroom = mushroomFixture();
+  const atFind = cellFixture({ id: 'atFind', lat: 52.4, lng: 13 });
+  // ~22 km north, beyond the find kernel
+  const farAway = cellFixture({ id: 'farAway', lat: 52.6, lng: 13 });
+  const find: Occurrence = {
+    scientificName: mushroom.scientificName,
+    source: 'gbif',
+    lat: 52.4,
+    lng: 13,
+  };
+
+  const stationWeather = (tempMean7d: number): LocationWeather => ({
+    stationId: station.id,
+    tempMean7d,
+    tempMin7d: tempMean7d - 3,
+    humidityMean7d: 90,
+    precipLagged: 25,
+    fetchedAt: '2026-09-15T12:00:00.000Z',
+  });
+
+  const setup = (
+    finds: Partial<Record<OccurrenceSource, Occurrence[]>> = {},
+    weather = [stationWeather(16)],
+  ) => {
+    const weatherService = { findWeather: vi.fn().mockResolvedValue(weather) };
+    const occurrencesService = {
+      findOccurrences: vi.fn((source: OccurrenceSource) =>
+        Promise.resolve(finds[source] ?? []),
+      ),
+    };
+    const service = new PredictionService(
+      weatherService as unknown as WeatherService,
+      { findByScientificName: () => mushroom } as unknown as MushroomsService,
+      occurrencesService as unknown as OccurrencesService,
+      { findAll: () => [atFind, farAway] } as unknown as GeodataService,
+    );
+    return { service, weatherService, occurrencesService };
+  };
+
+  const byId = (predictions: CellPrediction[], id: string) =>
+    predictions.find((p) => p.cellId === id);
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-09-15T12:00:00Z'));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('skips the weather in inspect mode and rates only the season', async () => {
+    const { service, weatherService } = setup();
+
+    const predictions = await service.calculatePrediction(
+      mushroom.scientificName,
+      true,
+    );
+
+    expect(weatherService.findWeather).not.toHaveBeenCalled();
+    expect(predictions.map((p) => p.timing)).toEqual([1, 1]);
+  });
+
+  it('boosts cells near finds from both sources', async () => {
+    const { service, occurrencesService } = setup({ gbif: [find] });
+
+    const predictions = await service.calculatePrediction(
+      mushroom.scientificName,
+      true,
+    );
+
+    expect(occurrencesService.findOccurrences).toHaveBeenCalledWith(
+      'inaturalist',
+      mushroom.scientificName,
+    );
+    expect(occurrencesService.findOccurrences).toHaveBeenCalledWith(
+      'gbif',
+      mushroom.scientificName,
+    );
+    expect(byId(predictions, 'atFind')?.findBoost).toBeGreaterThan(0);
+    expect(byId(predictions, 'farAway')?.findBoost).toBe(0);
+  });
+
+  it('uses the current calendar month', async () => {
+    // November is next to the season; an off-by-one month would be October
+    vi.setSystemTime(new Date('2026-11-15T12:00:00Z'));
+    const { service } = setup();
+
+    const predictions = await service.calculatePrediction(
+      mushroom.scientificName,
+      true,
+    );
+
+    expect(predictions.map((p) => p.timing)).toEqual([
+      SEASON_EDGE_SCORE,
+      SEASON_EDGE_SCORE,
+    ]);
+  });
+
+  it('applies the station weather outside inspect mode', async () => {
+    // Below tempRange.min of the fixture
+    const { service, weatherService } = setup({}, [stationWeather(5)]);
+
+    const predictions = await service.calculatePrediction(
+      mushroom.scientificName,
+    );
+
+    expect(weatherService.findWeather).toHaveBeenCalledTimes(1);
+    expect(predictions.map((p) => p.timing)).toEqual([0, 0]);
+    expect(predictions.map((p) => p.score)).toEqual([0, 0]);
+  });
+});
