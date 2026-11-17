@@ -27,7 +27,10 @@ export class PredictionService {
     private readonly geodataService: GeodataService,
   ) {}
 
-  async calculatePrediction(scientificName: string, isInspectMode?: boolean) {
+  async calculatePrediction(
+    scientificName: string,
+    isInspectMode?: boolean,
+  ): Promise<CellPrediction[]> {
     // Keyed by cell id
     let weather: Record<string, CellWeather> = {};
     const mushroom = this.mushroomService.findByScientificName(scientificName);
@@ -81,13 +84,6 @@ export class PredictionService {
       };
     });
 
-    return {
-      mushroom,
-      geodata,
-      occurrencesINaturalist,
-      occurrencesGbif,
-      weather,
-      predictions,
-    };
+    return predictions;
   }
 }
