@@ -17,6 +17,8 @@ export type Tree =
 export type WaterPreference = 'riparian' | 'upland';
 export type Richness = 'high' | 'low';
 export type Sensitivity = 'high' | 'moderate' | 'low';
+/** How frost nights affect fruiting */
+export type FrostResponse = 'harmed' | 'tolerant' | 'trigger';
 
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -45,6 +47,8 @@ export interface Mushroom {
   preferredSoc?: Richness;
   orchardPreference: boolean;
   moistureSensitivity: Sensitivity;
+  /** Default 'harmed' */
+  frostResponse?: FrostResponse;
   primaryTrees: Tree[]; // subset of preferredTrees that count double in tree-score
 }
 

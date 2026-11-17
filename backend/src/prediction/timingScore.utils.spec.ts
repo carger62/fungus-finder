@@ -34,12 +34,28 @@ describe('timingScore', () => {
     expect(timingScore(undefined, mushroom, 9)).toBe(1);
   });
 
-  it('halves the score on frost, except for winter species', () => {
+  describe('frost', () => {
     const frost = { ...ideal, tempMin7d: -2 };
-    expect(timingScore(frost, mushroom, 9)).toBe(0.5);
+    // Slightly too dry, so a trigger bonus has room below 1
+    const damp = { ...frost, precipLagged: 10 };
 
-    const winter = mushroomFixture({ season: [10, 11, 12] });
-    expect(timingScore(frost, winter, 10)).toBe(1);
+    it('halves the score for species harmed by frost', () => {
+      expect(timingScore(frost, mushroom, 9)).toBe(0.5);
+    });
+
+    it('leaves tolerant species unchanged', () => {
+      const tolerant = mushroomFixture({ frostResponse: 'tolerant' });
+      expect(timingScore(frost, tolerant, 9)).toBe(1);
+    });
+
+    it('raises the score for species triggered by frost, capped at 1', () => {
+      const trigger = mushroomFixture({ frostResponse: 'trigger' });
+      const tolerant = mushroomFixture({ frostResponse: 'tolerant' });
+      expect(timingScore(damp, trigger, 9)).toBeGreaterThan(
+        timingScore(damp, tolerant, 9),
+      );
+      expect(timingScore(frost, trigger, 9)).toBe(1);
+    });
   });
 
   it('punishes dryness more for sensitive species', () => {

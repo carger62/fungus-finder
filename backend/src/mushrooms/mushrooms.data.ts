@@ -137,7 +137,8 @@ export const MUSHROOMS_DATA: Mushroom[] = [
     icon: '🍄',
     color: '#7fb3d3',
     phRange: { min: 5.5, max: 7.5, optimal: 6.5 },
-    tempRange: { min: 4, max: 16, optimal: 9 },
+    // Fruits in mild winter spells; only lasting deep frost stops it
+    tempRange: { min: -3, max: 15, optimal: 5 },
     preferredTrees: ['buche', 'pappel', 'esche', 'weide'],
     preferredLandTypes: ['forest', 'wetland', 'mixed'],
     season: [1, 2, 3, 10, 11, 12],
@@ -149,6 +150,7 @@ export const MUSHROOMS_DATA: Mushroom[] = [
     orchardPreference: false,
     primaryTrees: [],
     moistureSensitivity: 'high', // saprotrophic on wet wood; dry conditions prevent fruiting
+    frostResponse: 'trigger', // cold shock triggers fruiting
   },
   {
     id: 'edelreizker',
@@ -254,6 +256,7 @@ export const MUSHROOMS_DATA: Mushroom[] = [
     orchardPreference: false,
     primaryTrees: [],
     moistureSensitivity: 'high', // shrivels when dry and only revives after rain
+    frostResponse: 'tolerant', // freezes and revives when thawed
   },
   {
     id: 'hallimasch',

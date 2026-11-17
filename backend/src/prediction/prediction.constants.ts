@@ -1,4 +1,7 @@
-import type { Sensitivity } from '@fungus-finder/shared/interfaces';
+import type {
+  FrostResponse,
+  Sensitivity,
+} from '@fungus-finder/shared/interfaces';
 
 // Missing data is rated neutral, so gaps don't show up as no-go zones
 export const NEUTRAL_SCORE = 0.5;
@@ -24,9 +27,12 @@ export const ORCHARD_NEAR_KM = 2;
 // --- Timing ---
 
 export const SEASON_EDGE_SCORE = 0.3;
-export const FROST_FACTOR = 0.5;
-// Species fruiting in these months tolerate frost
-export const WINTER_MONTHS = [12, 1, 2];
+// Factor after a frost night in the last 7 days
+export const FROST_FACTOR: Record<FrostResponse, number> = {
+  harmed: 0.5,
+  tolerant: 1,
+  trigger: 1.2,
+};
 // Lagged rain from which the soil counts as fully moist
 export const PRECIP_GOOD_MM = 20;
 export const HUMIDITY_DRY = 40;

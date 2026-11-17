@@ -7,9 +7,13 @@ import {
   MOISTURE_SENSITIVITY_WEIGHT,
   PRECIP_GOOD_MM,
   SEASON_EDGE_SCORE,
-  WINTER_MONTHS,
 } from './prediction.constants';
-import { linearScore, rangeScore, scoreOrNeutral } from './score.utils';
+import {
+  clamp01,
+  linearScore,
+  rangeScore,
+  scoreOrNeutral,
+} from './score.utils';
 
 // `by` is ±1, so adding 12 keeps the modulo positive
 const shiftMonth = (month: Month, by: number): Month =>
@@ -27,9 +31,8 @@ const seasonScore = (mushroom: Mushroom, month: Month): number => {
 };
 
 const frostFactor = (weather: CellWeather, mushroom: Mushroom): number => {
-  const fruitsInWinter = mushroom.season.some((m) => WINTER_MONTHS.includes(m));
   const hadFrost = weather.tempMin7d !== null && weather.tempMin7d < 0;
-  return hadFrost && !fruitsInWinter ? FROST_FACTOR : 1;
+  return hadFrost ? FROST_FACTOR[mushroom.frostResponse ?? 'harmed'] : 1;
 };
 
 const moistureFactor = (weather: CellWeather, mushroom: Mushroom): number => {
@@ -58,5 +61,6 @@ export const timingScore = (
   const frost = frostFactor(weather, mushroom);
   const moisture = moistureFactor(weather, mushroom);
 
-  return season * temperature * frost * moisture;
+  // A frost trigger may push the product above 1
+  return clamp01(season * temperature * frost * moisture);
 };

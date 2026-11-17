@@ -15,23 +15,36 @@ const MONTH_NAMES = [
   'Dez',
 ];
 
-const sortMonths = (season: Month[]) => [...season].sort((a, b) => a - b);
+const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as Month[];
 
-export const isInSeason = (season: Month[]) => {
-  const sortedMonths = sortMonths(season);
-  const startMonth = sortedMonths[0];
-  const endMonth = sortedMonths[sortedMonths.length - 1];
+const previousMonth = (month: Month) => (((month + 10) % 12) + 1) as Month;
+const nextMonth = (month: Month) => ((month % 12) + 1) as Month;
 
-  const curMonth = new Date().getMonth() + 1;
+export const isInSeason = (season: Month[]) =>
+  season.includes((new Date().getMonth() + 1) as Month);
 
-  if (!startMonth || !endMonth) {
-    return false;
+/**
+ * Consecutive months as ranges, also across the year end:
+ * [10, 11, 12, 1, 2, 3] → "Okt – Mär"
+ */
+export const formatSeason = (season: Month[]) => {
+  if (season.length === 12) {
+    return 'ganzjährig';
   }
-
-  return curMonth >= startMonth && curMonth <= endMonth;
-};
-
-export const formatSeason = (season: Month[]) =>
-  sortMonths(season)
-    .map((m) => MONTH_NAMES[m - 1])
+  // A range starts where the previous month is not in the season
+  const starts = ALL_MONTHS.filter(
+    (m) => season.includes(m) && !season.includes(previousMonth(m)),
+  );
+  return starts
+    .map((start) => {
+      let end = start;
+      while (season.includes(nextMonth(end))) {
+        end = nextMonth(end);
+      }
+      const startName = MONTH_NAMES[start - 1];
+      return end === start
+        ? startName
+        : `${startName} – ${MONTH_NAMES[end - 1]}`;
+    })
     .join(', ');
+};
