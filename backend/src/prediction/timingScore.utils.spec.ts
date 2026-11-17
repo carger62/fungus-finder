@@ -19,15 +19,20 @@ describe('timingScore', () => {
     expect(timingScore(ideal, mushroom, 9)).toBe(1);
   });
 
-  it('rates neighbouring months lower and others 0', () => {
-    expect(timingScore(ideal, mushroom, 7)).toBe(SEASON_EDGE_SCORE);
-    expect(timingScore(ideal, mushroom, 11)).toBe(SEASON_EDGE_SCORE);
-    expect(timingScore(ideal, mushroom, 3)).toBe(0);
+  it('rates the first and last season month lower and others 0', () => {
+    expect(timingScore(ideal, mushroom, 8)).toBe(SEASON_EDGE_SCORE);
+    expect(timingScore(ideal, mushroom, 10)).toBe(SEASON_EDGE_SCORE);
+    expect(timingScore(ideal, mushroom, 7)).toBe(0);
+    expect(timingScore(ideal, mushroom, 11)).toBe(0);
   });
 
-  it('wraps the season around the year end', () => {
-    const winter = mushroomFixture({ season: [11, 12] });
-    expect(timingScore(undefined, winter, 1)).toBe(SEASON_EDGE_SCORE);
+  it('finds first and last month of a season across the year end', () => {
+    // Sorted by number, but the season runs Oct–Mar
+    const winter = mushroomFixture({ season: [1, 2, 3, 10, 11, 12] });
+    expect(timingScore(undefined, winter, 10)).toBe(SEASON_EDGE_SCORE);
+    expect(timingScore(undefined, winter, 3)).toBe(SEASON_EDGE_SCORE);
+    expect(timingScore(undefined, winter, 12)).toBe(1);
+    expect(timingScore(undefined, winter, 1)).toBe(1);
   });
 
   it('uses only the season without weather', () => {

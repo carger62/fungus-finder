@@ -1,4 +1,5 @@
 import type { Month, Mushroom } from '@fungus-finder/shared/interfaces';
+import { seasonStatus } from '@fungus-finder/shared/utils';
 import type { CellWeather } from './interfaces/cellWeather.interface';
 import {
   FROST_FACTOR,
@@ -6,7 +7,7 @@ import {
   HUMIDITY_MOIST,
   MOISTURE_SENSITIVITY_WEIGHT,
   PRECIP_GOOD_MM,
-  SEASON_EDGE_SCORE,
+  SEASON_SCORE,
 } from './prediction.constants';
 import {
   clamp01,
@@ -15,20 +16,9 @@ import {
   scoreOrNeutral,
 } from './score.utils';
 
-// `by` is ±1, so adding 12 keeps the modulo positive
-const shiftMonth = (month: Month, by: number): Month =>
-  (((month - 1 + by + 12) % 12) + 1) as Month;
-
-/** 1 in season, lower in the month before and after, else 0 */
-const seasonScore = (mushroom: Mushroom, month: Month): number => {
-  if (mushroom.season.includes(month)) {
-    return 1;
-  }
-  const isNextToSeason =
-    mushroom.season.includes(shiftMonth(month, -1)) ||
-    mushroom.season.includes(shiftMonth(month, 1));
-  return isNextToSeason ? SEASON_EDGE_SCORE : 0;
-};
+/** 1 in season, lower in its first and last month, else 0 */
+const seasonScore = (mushroom: Mushroom, month: Month): number =>
+  SEASON_SCORE[seasonStatus(mushroom.season, month)];
 
 const frostFactor = (weather: CellWeather, mushroom: Mushroom): number => {
   const hadFrost = weather.tempMin7d !== null && weather.tempMin7d < 0;

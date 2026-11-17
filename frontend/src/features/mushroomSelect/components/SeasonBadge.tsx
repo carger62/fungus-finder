@@ -1,17 +1,23 @@
-import type { Month } from '@fungus-finder/shared/interfaces';
+import type { Month, SeasonStatus } from '@fungus-finder/shared/interfaces';
+import type { ComponentProps } from 'react';
 import { Badge } from '@/components/ui/Badge';
-import { isInSeason } from '../utils/season.utils';
+import { currentSeasonStatus } from '../utils/season.utils';
 
 type SeasonBadgeProps = {
   season: Month[];
 };
 
-export const SeasonBadge = ({ season }: SeasonBadgeProps) => {
-  const inSeason = isInSeason(season);
+const SEASON_BADGE: Record<
+  SeasonStatus,
+  { label: string; variant: ComponentProps<typeof Badge>['variant'] }
+> = {
+  inSeason: { label: 'Saison', variant: 'default' },
+  shoulder: { label: 'Randsaison', variant: 'secondary' },
+  offSeason: { label: 'Keine Saison', variant: 'outline' },
+};
 
-  return (
-    <Badge variant={inSeason ? 'default' : 'outline'}>
-      {inSeason ? 'Saison' : 'Keine Saison'}
-    </Badge>
-  );
+export const SeasonBadge = ({ season }: SeasonBadgeProps) => {
+  const { label, variant } = SEASON_BADGE[currentSeasonStatus(season)];
+
+  return <Badge variant={variant}>{label}</Badge>;
 };

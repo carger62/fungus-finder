@@ -1,4 +1,5 @@
 import type { Mushroom } from '@fungus-finder/shared/interfaces';
+import { sortBySeason } from '../utils/season.utils';
 import { MushroomListItem } from './MushroomListItem';
 
 type MushroomListProps = {
@@ -13,7 +14,7 @@ export const MushroomList = ({
   toggleName,
 }: MushroomListProps) => (
   <ul className='flex flex-col gap-2'>
-    {mushrooms.map((m) => (
+    {sortBySeason(mushrooms).map((m) => (
       <MushroomListItem
         key={m.id}
         mushroom={m}

@@ -1,5 +1,6 @@
 import type {
   FrostResponse,
+  SeasonStatus,
   Sensitivity,
 } from '@fungus-finder/shared/interfaces';
 import { WEATHER_CACHE_TTL } from '../weather/weather.constants';
@@ -30,7 +31,13 @@ export const ORCHARD_NEAR_KM = 2;
 
 // --- Timing ---
 
+// First and last month of the season
 export const SEASON_EDGE_SCORE = 0.3;
+export const SEASON_SCORE: Record<SeasonStatus, number> = {
+  inSeason: 1,
+  shoulder: SEASON_EDGE_SCORE,
+  offSeason: 0,
+};
 // Factor after a frost night in the last 7 days
 export const FROST_FACTOR: Record<FrostResponse, number> = {
   harmed: 0.5,

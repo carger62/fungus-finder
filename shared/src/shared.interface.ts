@@ -22,6 +22,9 @@ export type FrostResponse = 'harmed' | 'tolerant' | 'trigger';
 
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
+/** shoulder = the first or last month of the season */
+export type SeasonStatus = 'inSeason' | 'shoulder' | 'offSeason';
+
 export interface Temp {
   min: number;
   max: number;

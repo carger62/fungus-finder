@@ -110,8 +110,8 @@ describe('PredictionService.calculatePrediction', () => {
   });
 
   it('uses the current calendar month', async () => {
-    // November is next to the season; an off-by-one month would be October
-    vi.setSystemTime(new Date('2026-11-15T12:00:00Z'));
+    // August opens the season; an off-by-one month would be July (off season)
+    vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
     const { service } = setup();
 
     const prediction = await service.calculatePrediction(
