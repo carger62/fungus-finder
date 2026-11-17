@@ -2,6 +2,10 @@ import type {
   FrostResponse,
   Sensitivity,
 } from '@fungus-finder/shared/interfaces';
+import { WEATHER_CACHE_TTL } from '../weather/weather.constants';
+
+// Predictions contain the weather, so they must not outlive it
+export const PREDICTION_CACHE_TTL = WEATHER_CACHE_TTL;
 
 // Missing data is rated neutral, so gaps don't show up as no-go zones
 export const NEUTRAL_SCORE = 0.5;

@@ -9,7 +9,10 @@ import type { GeodataService } from '../geodata/geodata.service';
 import type { MushroomsService } from '../mushrooms/mushrooms.service';
 import type { OccurrencesService } from '../occurrences/occurrences.service';
 import type { WeatherService } from '../weather/weather.service';
-import { SEASON_EDGE_SCORE } from './prediction.constants';
+import {
+  PREDICTION_CACHE_TTL,
+  SEASON_EDGE_SCORE,
+} from './prediction.constants';
 import { cellFixture, mushroomFixture } from './prediction.fixtures';
 import { PredictionService } from './prediction.service';
 
@@ -132,5 +135,39 @@ describe('PredictionService.calculatePrediction', () => {
     expect(weatherService.findWeather).toHaveBeenCalledTimes(1);
     expect(predictions.map((p) => p.timing)).toEqual([0, 0]);
     expect(predictions.map((p) => p.score)).toEqual([0, 0]);
+  });
+
+  describe('cache', () => {
+    it('reuses the prediction until the TTL expires', async () => {
+      const { service, weatherService, occurrencesService } = setup();
+      const name = mushroom.scientificName;
+
+      const first = await service.calculatePrediction(name);
+      vi.advanceTimersByTime(PREDICTION_CACHE_TTL - 1);
+      const second = await service.calculatePrediction(name);
+
+      expect(second).toBe(first);
+      expect(weatherService.findWeather).toHaveBeenCalledTimes(1);
+      // One call per source
+      expect(occurrencesService.findOccurrences).toHaveBeenCalledTimes(2);
+
+      vi.advanceTimersByTime(1);
+      const third = await service.calculatePrediction(name);
+
+      expect(third).not.toBe(first);
+      expect(weatherService.findWeather).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps inspect mode apart from the weather prediction', async () => {
+      const { service, weatherService } = setup({}, [stationWeather(5)]);
+      const name = mushroom.scientificName;
+
+      const inspect = await service.calculatePrediction(name, true);
+      const withWeather = await service.calculatePrediction(name);
+
+      expect(weatherService.findWeather).toHaveBeenCalledTimes(1);
+      expect(inspect.map((p) => p.timing)).toEqual([1, 1]);
+      expect(withWeather.map((p) => p.timing)).toEqual([0, 0]);
+    });
   });
 });

@@ -4,6 +4,7 @@ import type {
   Month,
 } from '@fungus-finder/shared/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
+import type { CacheEntry } from '../common/interfaces/cacheEntry.interface';
 import { GeodataService } from '../geodata/geodata.service';
 import { MushroomsService } from '../mushrooms/mushrooms.service';
 import { OccurrencesService } from '../occurrences/occurrences.service';
@@ -13,12 +14,15 @@ import { buildCellWeather } from './cellWeather.utils';
 import { buildFindBoost } from './findBoost.utils';
 import { habitatScore } from './habitatScore.utils';
 import type { CellWeather } from './interfaces/cellWeather.interface';
+import { PREDICTION_CACHE_TTL } from './prediction.constants';
 import { combineScore, roundTwoDecimals } from './score.utils';
 import { timingScore } from './timingScore.utils';
 
 @Injectable()
 export class PredictionService {
   private readonly logger = new Logger(PredictionService.name);
+
+  private readonly cache = new Map<string, CacheEntry<CellPrediction[]>>();
 
   constructor(
     private readonly weatherService: WeatherService,
@@ -31,6 +35,14 @@ export class PredictionService {
     scientificName: string,
     isInspectMode?: boolean,
   ): Promise<CellPrediction[]> {
+    const cacheKey = isInspectMode
+      ? `${scientificName}_inspect`
+      : scientificName;
+
+    const hit = this.cache.get(cacheKey);
+    if (hit && Date.now() - hit.ts < PREDICTION_CACHE_TTL) {
+      return hit.data;
+    }
     // Keyed by cell id
     let weather: Record<string, CellWeather> = {};
     const mushroom = this.mushroomService.findByScientificName(scientificName);
@@ -75,6 +87,7 @@ export class PredictionService {
         ),
         findBoost: findBoost[cell.id] ?? 0,
       };
+
       return {
         cellId: cell.id,
         score: roundTwoDecimals(combineScore(parts)),
@@ -83,6 +96,8 @@ export class PredictionService {
         findBoost: roundTwoDecimals(parts.findBoost),
       };
     });
+
+    this.cache.set(cacheKey, { data: predictions, ts: Date.now() });
 
     return predictions;
   }
