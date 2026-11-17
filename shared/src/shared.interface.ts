@@ -105,7 +105,6 @@ export interface LocationWeather {
 
 /** Find chance of one grid cell; the parts show why it scores the way it does */
 export interface CellPrediction {
-  cellId: string;
   /** 0–1, habitat × (1 + findBoost) × timing, capped at 1 */
   score: number;
   /** 0–1, static site suitability */
@@ -114,4 +113,11 @@ export interface CellPrediction {
   timing: number;
   /** 0–0.3, from confirmed finds nearby */
   findBoost: number;
+}
+
+/** Prediction of one mushroom for all grid cells */
+export interface MushroomPrediction {
+  scientificName: string;
+  /** Keyed by cell id, the same id as CellGeodata.id */
+  cells: Record<string, CellPrediction>;
 }

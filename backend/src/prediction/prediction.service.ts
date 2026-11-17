@@ -2,6 +2,7 @@ import type {
   CellGeodata,
   CellPrediction,
   Month,
+  MushroomPrediction,
 } from '@fungus-finder/shared/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import type { CacheEntry } from '../common/interfaces/cacheEntry.interface';
@@ -22,7 +23,7 @@ import { timingScore } from './timingScore.utils';
 export class PredictionService {
   private readonly logger = new Logger(PredictionService.name);
 
-  private readonly cache = new Map<string, CacheEntry<CellPrediction[]>>();
+  private readonly cache = new Map<string, CacheEntry<MushroomPrediction>>();
 
   constructor(
     private readonly weatherService: WeatherService,
@@ -34,7 +35,7 @@ export class PredictionService {
   async calculatePrediction(
     scientificName: string,
     isInspectMode?: boolean,
-  ): Promise<CellPrediction[]> {
+  ): Promise<MushroomPrediction> {
     const cacheKey = isInspectMode
       ? `${scientificName}_inspect`
       : scientificName;
@@ -76,7 +77,7 @@ export class PredictionService {
     ]);
     const month = (new Date().getMonth() + 1) as Month;
 
-    const predictions = geodata.map((cell): CellPrediction => {
+    const cells = geodata.map((cell): [string, CellPrediction] => {
       const parts = {
         habitat: habitatScore(cell, mushroom, socSorted),
         // Inspect mode has no weather, so only the season counts
@@ -88,17 +89,23 @@ export class PredictionService {
         findBoost: findBoost[cell.id] ?? 0,
       };
 
-      return {
-        cellId: cell.id,
-        score: roundTwoDecimals(combineScore(parts)),
-        habitat: roundTwoDecimals(parts.habitat),
-        timing: roundTwoDecimals(parts.timing),
-        findBoost: roundTwoDecimals(parts.findBoost),
-      };
+      return [
+        cell.id,
+        {
+          score: roundTwoDecimals(combineScore(parts)),
+          habitat: roundTwoDecimals(parts.habitat),
+          timing: roundTwoDecimals(parts.timing),
+          findBoost: roundTwoDecimals(parts.findBoost),
+        },
+      ];
     });
 
-    this.cache.set(cacheKey, { data: predictions, ts: Date.now() });
+    const prediction: MushroomPrediction = {
+      scientificName: mushroom.scientificName,
+      cells: Object.fromEntries(cells),
+    };
+    this.cache.set(cacheKey, { data: prediction, ts: Date.now() });
 
-    return predictions;
+    return prediction;
   }
 }

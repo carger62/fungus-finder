@@ -1,4 +1,4 @@
-import type { CellPrediction } from '@fungus-finder/shared/interfaces';
+import type { MushroomPrediction } from '@fungus-finder/shared/interfaces';
 import { Controller, Get, Param, ParseBoolPipe, Query } from '@nestjs/common';
 import { PredictionService } from './prediction.service';
 
@@ -11,7 +11,7 @@ export class PredictionController {
     @Param('scientificName') scientificName: string,
     @Query('isInspectMode', new ParseBoolPipe({ optional: true }))
     isInspectMode?: boolean,
-  ): Promise<CellPrediction[]> {
+  ): Promise<MushroomPrediction> {
     return this.predictionService.calculatePrediction(
       scientificName,
       isInspectMode,

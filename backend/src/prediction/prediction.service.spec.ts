@@ -1,6 +1,6 @@
 import type {
-  CellPrediction,
   LocationWeather,
+  MushroomPrediction,
   Occurrence,
   OccurrenceSource,
 } from '@fungus-finder/shared/interfaces';
@@ -64,8 +64,8 @@ describe('PredictionService.calculatePrediction', () => {
     return { service, weatherService, occurrencesService };
   };
 
-  const byId = (predictions: CellPrediction[], id: string) =>
-    predictions.find((p) => p.cellId === id);
+  const timings = (prediction: MushroomPrediction) =>
+    Object.values(prediction.cells).map((c) => c.timing);
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -79,19 +79,20 @@ describe('PredictionService.calculatePrediction', () => {
   it('skips the weather in inspect mode and rates only the season', async () => {
     const { service, weatherService } = setup();
 
-    const predictions = await service.calculatePrediction(
+    const prediction = await service.calculatePrediction(
       mushroom.scientificName,
       true,
     );
 
     expect(weatherService.findWeather).not.toHaveBeenCalled();
-    expect(predictions.map((p) => p.timing)).toEqual([1, 1]);
+    expect(prediction.scientificName).toBe(mushroom.scientificName);
+    expect(timings(prediction)).toEqual([1, 1]);
   });
 
   it('boosts cells near finds from both sources', async () => {
     const { service, occurrencesService } = setup({ gbif: [find] });
 
-    const predictions = await service.calculatePrediction(
+    const prediction = await service.calculatePrediction(
       mushroom.scientificName,
       true,
     );
@@ -104,8 +105,8 @@ describe('PredictionService.calculatePrediction', () => {
       'gbif',
       mushroom.scientificName,
     );
-    expect(byId(predictions, 'atFind')?.findBoost).toBeGreaterThan(0);
-    expect(byId(predictions, 'farAway')?.findBoost).toBe(0);
+    expect(prediction.cells.atFind.findBoost).toBeGreaterThan(0);
+    expect(prediction.cells.farAway.findBoost).toBe(0);
   });
 
   it('uses the current calendar month', async () => {
@@ -113,28 +114,25 @@ describe('PredictionService.calculatePrediction', () => {
     vi.setSystemTime(new Date('2026-11-15T12:00:00Z'));
     const { service } = setup();
 
-    const predictions = await service.calculatePrediction(
+    const prediction = await service.calculatePrediction(
       mushroom.scientificName,
       true,
     );
 
-    expect(predictions.map((p) => p.timing)).toEqual([
-      SEASON_EDGE_SCORE,
-      SEASON_EDGE_SCORE,
-    ]);
+    expect(timings(prediction)).toEqual([SEASON_EDGE_SCORE, SEASON_EDGE_SCORE]);
   });
 
   it('applies the station weather outside inspect mode', async () => {
     // Below tempRange.min of the fixture
     const { service, weatherService } = setup({}, [stationWeather(5)]);
 
-    const predictions = await service.calculatePrediction(
+    const prediction = await service.calculatePrediction(
       mushroom.scientificName,
     );
 
     expect(weatherService.findWeather).toHaveBeenCalledTimes(1);
-    expect(predictions.map((p) => p.timing)).toEqual([0, 0]);
-    expect(predictions.map((p) => p.score)).toEqual([0, 0]);
+    expect(timings(prediction)).toEqual([0, 0]);
+    expect(Object.values(prediction.cells).map((c) => c.score)).toEqual([0, 0]);
   });
 
   describe('cache', () => {
@@ -166,8 +164,8 @@ describe('PredictionService.calculatePrediction', () => {
       const withWeather = await service.calculatePrediction(name);
 
       expect(weatherService.findWeather).toHaveBeenCalledTimes(1);
-      expect(inspect.map((p) => p.timing)).toEqual([1, 1]);
-      expect(withWeather.map((p) => p.timing)).toEqual([0, 0]);
+      expect(timings(inspect)).toEqual([1, 1]);
+      expect(timings(withWeather)).toEqual([0, 0]);
     });
   });
 });
