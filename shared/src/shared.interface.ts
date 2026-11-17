@@ -98,3 +98,16 @@ export interface LocationWeather {
   /** ISO timestamp */
   fetchedAt: string;
 }
+
+/** Find chance of one grid cell; the parts show why it scores the way it does */
+export interface CellPrediction {
+  cellId: string;
+  /** 0–1, habitat × (1 + findBoost) × timing, capped at 1 */
+  score: number;
+  /** 0–1, static site suitability */
+  habitat: number;
+  /** 0–1, season and current weather */
+  timing: number;
+  /** 0–0.3, from confirmed finds nearby */
+  findBoost: number;
+}
