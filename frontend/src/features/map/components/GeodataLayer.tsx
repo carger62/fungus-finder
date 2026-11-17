@@ -1,8 +1,9 @@
 import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import { useState } from 'react';
-import { Popup, useMap, useMapEvents } from 'react-leaflet';
+import { Popup, useMapEvents } from 'react-leaflet';
 import { useGetGeodata } from '../hooks/useGetGeodata';
-import { cellIdAt, GRID_MIN_ZOOM } from '../utils/gridCell.utils';
+import { cellIdAt } from '../utils/gridCell.utils';
+import type { MushroomScores } from '../utils/prediction.utils';
 import { GeodataGrid } from './GeodataGrid';
 import { GeodataPopup } from './GeodataPopup';
 
@@ -13,8 +14,11 @@ type LatLng = {
   };
 };
 
-export const GeodataLayer = () => {
-  const map = useMap();
+type GeodataLayerProps = {
+  predictions: MushroomScores[];
+};
+
+export const GeodataLayer = ({ predictions }: GeodataLayerProps) => {
   const { data: cells } = useGetGeodata();
   const [selectedCell, setSelectedCell] = useState<CellGeodata | null>(null);
 
@@ -22,9 +26,6 @@ export const GeodataLayer = () => {
   // Marker clicks don't bubble to the map, so marker popups are unaffected.
   useMapEvents({
     click: ({ latlng }: LatLng) => {
-      if (map.getZoom() < GRID_MIN_ZOOM) {
-        return;
-      }
       const cellId = cellIdAt(latlng);
       const cell = cells?.find((c) => c.id === cellId);
       // Clicks outside Brandenburg produce an unknown id, so no popup opens
@@ -38,14 +39,14 @@ export const GeodataLayer = () => {
 
   return (
     <>
-      <GeodataGrid cells={cells} />
+      <GeodataGrid cells={cells} predictions={predictions} />
       {selectedCell && (
         <Popup
           position={[selectedCell.lat, selectedCell.lng]}
           // Keeps state in sync when Leaflet closes the popup (× button, Esc)
           eventHandlers={{ remove: () => setSelectedCell(null) }}
         >
-          <GeodataPopup cell={selectedCell} />
+          <GeodataPopup cell={selectedCell} predictions={predictions} />
         </Popup>
       )}
     </>

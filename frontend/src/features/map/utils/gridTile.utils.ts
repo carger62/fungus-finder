@@ -2,8 +2,10 @@ import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import type { Coords, Point } from 'leaflet';
 import { EPSG3857, LatLng } from 'leaflet';
 import { cellBounds } from './gridCell.utils';
+import type { MushroomScores } from './prediction.utils';
 
-const FILL_OPACITY = 0.25;
+// Most scores are low, so they are boosted to stay visible on the map
+const SCORE_OPACITY_FACTOR = 1.5;
 
 interface TileRect {
   x: number;
@@ -34,13 +36,14 @@ const cellRectOnTile = (
   const bottomRight = EPSG3857.latLngToPoint(new LatLng(south, east), coords.z);
   const tileOriginX = coords.x * tileSize.x;
   const tileOriginY = coords.y * tileSize.y;
+  // Whole pixels, so neighbouring cells share their edge exactly; fractional edges
+  // are anti-aliased on both sides and show up as lines between translucent cells
+  const left = Math.round(topLeft.x - tileOriginX);
+  const top = Math.round(topLeft.y - tileOriginY);
+  const right = Math.round(bottomRight.x - tileOriginX);
+  const bottom = Math.round(bottomRight.y - tileOriginY);
 
-  return {
-    x: topLeft.x - tileOriginX,
-    y: topLeft.y - tileOriginY,
-    width: bottomRight.x - topLeft.x,
-    height: bottomRight.y - topLeft.y,
-  };
+  return { x: left, y: top, width: right - left, height: bottom - top };
 };
 
 const isOnTile = (
@@ -53,6 +56,7 @@ const isOnTile = (
 export const drawCellsOnTile = (
   canvas: HTMLCanvasElement,
   cells: CellGeodata[],
+  predictions: MushroomScores[],
   coords: Coords,
   tileSize: Point,
 ): void => {
@@ -67,7 +71,16 @@ export const drawCellsOnTile = (
       continue;
     }
 
-    ctx.globalAlpha = FILL_OPACITY;
-    ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    // Several mushrooms are stacked, so overlapping good cells mix their colors
+    for (const { mushroom, cells: scores } of predictions) {
+      const score = scores[cell.id]?.score;
+      if (!score) {
+        continue;
+      }
+      ctx.fillStyle = mushroom.color;
+      // Canvas ignores an alpha above 1 and would keep the previous cell's value
+      ctx.globalAlpha = Math.min(1, score * SCORE_OPACITY_FACTOR);
+      ctx.fillRect(rect.x, rect.y, rect.width, rect.height);
+    }
   }
 };

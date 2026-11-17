@@ -13,9 +13,6 @@ interface CellBounds {
   east: number;
 }
 
-// Below this zoom a cell is under ~15 px, so the grid would only be noise
-export const GRID_MIN_ZOOM = 10;
-
 // A centre sits in the middle of its cell, so each edge is half a cell away
 const HALF_CELL_HEIGHT = GRID_CELL_HEIGHT / 2;
 const HALF_CELL_WIDTH = GRID_CELL_WIDTH / 2;
