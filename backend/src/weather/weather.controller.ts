@@ -1,12 +1,5 @@
 import type { LocationWeather } from '@fungus-finder/shared/interfaces';
-import {
-  BadRequestException,
-  Controller,
-  Get,
-  ParseFloatPipe,
-  Query,
-} from '@nestjs/common';
-import { BRANDENBURG_BOUNDS } from './weather.constants';
+import { Controller, Get } from '@nestjs/common';
 import { WeatherService } from './weather.service';
 
 @Controller('weather')
@@ -14,14 +7,7 @@ export class WeatherController {
   constructor(private readonly weatherService: WeatherService) {}
 
   @Get()
-  findWeather(
-    @Query('lat', ParseFloatPipe) lat: number,
-    @Query('lng', ParseFloatPipe) lng: number,
-  ): Promise<LocationWeather> {
-    const { minLat, maxLat, minLng, maxLng } = BRANDENBURG_BOUNDS;
-    if (lat < minLat || lat > maxLat || lng < minLng || lng > maxLng) {
-      throw new BadRequestException('Coordinates outside Brandenburg');
-    }
-    return this.weatherService.findWeather(lat, lng);
+  findWeather(): Promise<LocationWeather[]> {
+    return this.weatherService.findWeather();
   }
 }

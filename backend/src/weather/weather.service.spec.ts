@@ -1,6 +1,12 @@
 import { BadGatewayException } from '@nestjs/common';
 import { WeatherService } from './weather.service';
 
+// One station by default, so each test checks the calculation of a single series
+const { stations } = vi.hoisted(() => ({
+  stations: [{ id: 7188, name: 'Potsdam', lat: 52.38, lng: 13.06 }],
+}));
+vi.mock('./weatherStations.data', () => ({ WEATHER_STATIONS: stations }));
+
 describe('WeatherService.findWeather', () => {
   const NOW = new Date('2026-10-20T12:00:00Z').getTime();
   const HOUR_MS = 60 * 60 * 1000;
@@ -55,16 +61,16 @@ describe('WeatherService.findWeather', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    stations.splice(1);
   });
 
   it('returns null for all values when there is no data', async () => {
     stubBrightSky([]);
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result).toEqual({
-      lat: 52.4,
-      lng: 13.06,
+      stationId: 7188,
       tempMean7d: null,
       tempMin7d: null,
       humidityMean7d: null,
@@ -73,33 +79,48 @@ describe('WeatherService.findWeather', () => {
     });
   });
 
-  it('averages temperature and humidity of the last 7 days and finds the minimum', async () => {
+  it('averages temperature and humidity of the 7 days up to yesterday and finds the minimum', async () => {
+    const inWindow = (age: number) => age >= 24 && age < 8 * 24;
     stubBrightSky([
-      // Warm days, a frost night 3 days ago
+      // Warm days, a frost night 3 days ago, an ignored cold spell today
       ...Array.from({ length: 15 * 24 }, (_, age) =>
         hour(age, 0, MEASURED, {
-          temperature: age === 72 ? -2 : age < 7 * 24 ? 10 : 30,
-          relative_humidity: age < 7 * 24 ? 80 : 20,
+          temperature:
+            age === 72 ? -2 : age < 24 ? -10 : inWindow(age) ? 10 : 30,
+          relative_humidity: inWindow(age) ? 80 : 20,
         }),
       ),
-      hour(1, 0, FORECAST, { temperature: -20, relative_humidity: 0 }),
+      hour(30, 0, FORECAST, { temperature: -20, relative_humidity: 0 }),
     ]);
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.tempMin7d).toBe(-2);
     expect(result.tempMean7d).toBe(9.9); // (167 × 10 − 2) / 168
     expect(result.humidityMean7d).toBe(80);
   });
 
-  it('returns null for temperature when more than 10% of the last 7 days are missing', async () => {
+  it('still has temperature when the station has not delivered today yet', async () => {
+    // Historical data ends at yesterday 23:00
     stubBrightSky(
       Array.from({ length: 15 * 24 }, (_, age) =>
-        hour(age, 0, MEASURED, { temperature: age < 24 ? 10 : null }),
+        hour(age, 0, MEASURED, { temperature: age < 24 ? null : 10 }),
       ),
     );
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
+
+    expect(result.tempMean7d).toBe(10);
+  });
+
+  it('returns null for temperature when more than 10% of the 7 days are missing', async () => {
+    stubBrightSky(
+      Array.from({ length: 15 * 24 }, (_, age) =>
+        hour(age, 0, MEASURED, { temperature: age < 48 ? 10 : null }),
+      ),
+    );
+
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.tempMean7d).toBeNull();
     expect(result.tempMin7d).toBeNull();
@@ -113,7 +134,7 @@ describe('WeatherService.findWeather', () => {
       hour(-2, 99), // in the future
     ]);
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.precipLagged).toBe(3.5);
   });
@@ -125,7 +146,7 @@ describe('WeatherService.findWeather', () => {
       hour(360, 20), // exactly 15 days
     ]);
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.precipLagged).toBe(3);
   });
@@ -133,7 +154,7 @@ describe('WeatherService.findWeather', () => {
   it('returns null when only forecast hours exist', async () => {
     stubBrightSky(series(() => 0, FORECAST));
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.precipLagged).toBeNull();
   });
@@ -142,7 +163,7 @@ describe('WeatherService.findWeather', () => {
     // Only the last 7 days have values, like a station that just came back online
     stubBrightSky(series((age) => (age < 7 * 24 ? 0.1 : null)));
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.precipLagged).toBeNull();
   });
@@ -151,17 +172,35 @@ describe('WeatherService.findWeather', () => {
     // 20 of the 240 lagged hours are missing
     stubBrightSky(series((age) => (age >= 120 && age < 140 ? null : 0.1)));
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.precipLagged).toBe(22); // (240 - 20) h × 0.1 mm
   });
 
-  it('throws BadGateway when Bright Sky returns an error', async () => {
+  it('throws BadGateway when every station fails', async () => {
     stubBrightSky([], 503);
 
-    await expect(new WeatherService().findWeather(52.4, 13.06)).rejects.toThrow(
+    await expect(new WeatherService().findWeather()).rejects.toThrow(
       BadGatewayException,
     );
+  });
+
+  it('leaves out a failing station and keeps the others', async () => {
+    stations.push({ id: 403, name: 'Berlin-Dahlem', lat: 52.45, lng: 13.3 });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.includes('source_id=403')
+            ? new Response('', { status: 503 })
+            : new Response(JSON.stringify({ weather: [], sources: [] })),
+        ),
+      ),
+    );
+
+    const result = await new WeatherService().findWeather();
+
+    expect(result.map((w) => w.stationId)).toEqual([7188]);
   });
 
   it('ignores values whose field comes from a forecast fallback', async () => {
@@ -174,32 +213,29 @@ describe('WeatherService.findWeather', () => {
       ),
     );
 
-    const result = await new WeatherService().findWeather(52.4, 13.06);
+    const result = (await new WeatherService().findWeather())[0];
 
     expect(result.tempMean7d).toBeNull();
     expect(result.precipLagged).toBe(24); // 240 h × 0.1 mm
   });
 
-  it('shares the cache between points that round to the same coordinates', async () => {
+  it('caches each station', async () => {
     const fetchMock = stubBrightSky([]);
     const service = new WeatherService();
 
-    await service.findWeather(52.401, 13.059);
-    await service.findWeather(52.399, 13.061);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await service.findWeather();
+    await service.findWeather();
 
-    await service.findWeather(52.5, 13.06);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('requests by rounded coordinates', async () => {
+  it('requests each station by its source id', async () => {
     const fetchMock = stubBrightSky([]);
 
-    const result = await new WeatherService().findWeather(52.4012, 13.0598);
+    await new WeatherService().findWeather();
 
     const [url] = fetchMock.mock.calls[0];
-    expect(url).toContain('lat=52.4&lon=13.06');
-    expect(url).not.toContain('wmo_station_id');
-    expect(result).toMatchObject({ lat: 52.4, lng: 13.06 });
+    expect(url).toContain('/weather?source_id=7188&');
+    expect(url).not.toContain('lat=');
   });
 });

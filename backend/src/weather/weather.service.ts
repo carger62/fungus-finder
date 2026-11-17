@@ -1,7 +1,8 @@
 import type { LocationWeather } from '@fungus-finder/shared/interfaces';
-import { BadGatewayException, Injectable } from '@nestjs/common';
+import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
 
 import type { CacheEntry } from '../common/interfaces/cacheEntry.interface';
+import { runConcurrent } from '../common/utils/concurrency.utils';
 import type {
   BrightSkyWeather,
   HourValue,
@@ -9,6 +10,7 @@ import type {
 import type { DayRange, MeasuredHour } from './interfaces/weather.interface';
 import {
   BRIGHT_SKY_API,
+  BRIGHT_SKY_CONCURRENCY,
   DAY_MS,
   LAST_WEEK,
   MIN_COVERAGE,
@@ -16,6 +18,7 @@ import {
   REQUEST_TIMEOUT_MS,
   WEATHER_CACHE_TTL,
 } from './weather.constants';
+import { WEATHER_STATIONS } from './weatherStations.data';
 
 const isCached = <T>(
   entry: CacheEntry<T> | undefined,
@@ -42,8 +45,6 @@ const brightSkyGet = async <T>(
 };
 
 const roundOneDecimal = (value: number): number => Math.round(value * 10) / 10;
-const roundTwoDecimals = (value: number): number =>
-  Math.round(value * 100) / 100;
 
 const isNumber = (value: unknown): value is number => typeof value === 'number';
 
@@ -110,27 +111,57 @@ const min = (values: number[] | null) =>
 
 @Injectable()
 export class WeatherService {
+  private readonly logger = new Logger(WeatherService.name);
   private readonly weatherCache = new Map<
-    string,
+    number,
     CacheEntry<LocationWeather>
   >();
 
-  async findWeather(rawLat: number, rawLng: number): Promise<LocationWeather> {
-    const lat = roundTwoDecimals(rawLat);
-    const lng = roundTwoDecimals(rawLng);
-    const cacheKey = `${lat},${lng}`;
-    const hit = this.weatherCache.get(cacheKey);
+  /** Weather of all stations; a failing station is left out */
+  async findWeather(): Promise<LocationWeather[]> {
+    const results = await runConcurrent(
+      WEATHER_STATIONS,
+      (station): Promise<PromiseSettledResult<LocationWeather>> =>
+        this.findStationWeather(station.id).then(
+          (value) => ({ status: 'fulfilled', value }),
+          (reason: unknown) => ({ status: 'rejected', reason }),
+        ),
+      BRIGHT_SKY_CONCURRENCY,
+    );
+
+    const weather = results
+      .filter(
+        (r): r is PromiseFulfilledResult<LocationWeather> =>
+          r.status === 'fulfilled',
+      )
+      .map((r) => r.value);
+
+    const failedCount = results.length - weather.length;
+    if (failedCount > 0) {
+      this.logger.warn(
+        `${failedCount}/${results.length} weather stations failed`,
+      );
+    }
+    if (weather.length === 0) {
+      throw new BadGatewayException('No weather data available');
+    }
+
+    return weather;
+  }
+
+  private async findStationWeather(
+    stationId: number,
+  ): Promise<LocationWeather> {
+    const hit = this.weatherCache.get(stationId);
     if (isCached(hit, WEATHER_CACHE_TTL)) {
       return hit.data;
     }
 
     const nowMs = Date.now();
-    // Rain usually comes from a station a few km away; temperature and humidity
-    // only from main stations, which can be up to ~30 km away
+    // Only this source, no fallback to nearby stations: a rain-only station
+    // returns null for temperature and humidity
     const history = await brightSkyGet<BrightSkyWeather>('/weather', {
-      lat: String(lat),
-      lon: String(lng),
-      // One request covers all ranges
+      source_id: String(stationId),
       date: new Date(nowMs - RAIN_LAG.to * DAY_MS).toISOString(),
       last_date: new Date(nowMs).toISOString(),
     });
@@ -140,8 +171,7 @@ export class WeatherService {
       valuesInRange(hours, key, range);
 
     const weather: LocationWeather = {
-      lat,
-      lng,
+      stationId,
       tempMean7d: mean(values('temperature', LAST_WEEK)),
       tempMin7d: min(values('temperature', LAST_WEEK)),
       humidityMean7d: mean(values('relative_humidity', LAST_WEEK)),
@@ -149,7 +179,7 @@ export class WeatherService {
       fetchedAt: new Date(nowMs).toISOString(),
     };
 
-    this.weatherCache.set(cacheKey, { data: weather, ts: Date.now() });
+    this.weatherCache.set(stationId, { data: weather, ts: Date.now() });
     return weather;
   }
 }

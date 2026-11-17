@@ -12,9 +12,13 @@ export const DAY_MS = 24 * 60 * 60 * 1000;
 // All values are multi-day aggregates, a few hours of delay don't change them much
 export const WEATHER_CACHE_TTL = 3 * 60 * 60 * 1000;
 export const REQUEST_TIMEOUT_MS = 15_000;
-export const LAST_WEEK: DayRange = { from: 0, to: 7 };
+// Seven days up to yesterday: historical station data ends at yesterday 23:00,
+// so a window up to now would lack too many hours by the evening
+export const LAST_WEEK: DayRange = { from: 1, to: 8 };
 // Mushrooms fruit about 1–2 weeks after rain
 export const RAIN_LAG: DayRange = { from: 5, to: 15 };
 // Share of hours in a window that need a value; below it a sum would understate
 // the rain and a mean or min could miss the nights
 export const MIN_COVERAGE = 0.9;
+// Parallel Bright Sky requests; all stations at once run into timeouts
+export const BRIGHT_SKY_CONCURRENCY = 20;

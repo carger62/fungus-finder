@@ -1,11 +1,11 @@
-import type { LocationWeather } from '@fungus-finder/shared/interfaces';
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
-import { runConcurrent } from '../common/utils/concurrency.utils';
+import { Injectable, Logger } from '@nestjs/common';
 import { GeodataService } from '../geodata/geodata.service';
 import { MushroomsService } from '../mushrooms/mushrooms.service';
 import { OccurrencesService } from '../occurrences/occurrences.service';
 import { WeatherService } from '../weather/weather.service';
-import { WEATHER_CONCURRENCY } from './prediction.constants';
+import { WEATHER_STATIONS } from '../weather/weatherStations.data';
+import { buildCellWeather } from './cellWeather.utils';
+import type { CellWeather } from './interfaces/cellWeather.interface';
 
 @Injectable()
 export class PredictionService {
@@ -19,7 +19,8 @@ export class PredictionService {
   ) {}
 
   async calculatePrediction(scientificName: string, isInspectMode?: boolean) {
-    let weather: LocationWeather[] = [];
+    // Keyed by cell id
+    let weather: Record<string, CellWeather> = {};
     const mushroom = this.mushroomService.findByScientificName(scientificName);
 
     const geodata = this.geodataService.findAll();
@@ -30,36 +31,15 @@ export class PredictionService {
     ]);
 
     if (!isInspectMode) {
-      const results = await runConcurrent(
-        geodata,
-        (g): Promise<PromiseSettledResult<LocationWeather>> =>
-          this.weatherService.findWeather(g.lat, g.lng).then(
-            (value) => ({ status: 'fulfilled', value }),
-            (reason: unknown) => ({ status: 'rejected', reason }),
-          ),
-        WEATHER_CONCURRENCY,
-      );
-      weather = results
-        .filter(
-          (r): r is PromiseFulfilledResult<LocationWeather> =>
-            r.status === 'fulfilled',
-        )
-        .map((r) => r.value);
+      const stationWeather = await this.weatherService.findWeather();
+      weather = buildCellWeather(geodata, WEATHER_STATIONS, stationWeather);
 
-      const failed = results.filter(
-        (r): r is PromiseRejectedResult => r.status === 'rejected',
+      const cells = Object.values(weather);
+      const missing = (key: keyof CellWeather) =>
+        cells.filter((c) => c[key] === null).length;
+      this.logger.log(
+        `Weather: ${stationWeather.length} stations, ${cells.length} cells, without temperature ${missing('tempMean7d')}, without rain ${missing('precipLagged')}`,
       );
-      if (failed.length > 0) {
-        const reason: unknown = failed[0].reason;
-        const message = reason instanceof Error ? reason.message : reason;
-        this.logger.warn(
-          `${failed.length} weather fetches failed, first: ${String(message)}`,
-        );
-      }
-
-      if (weather.length === 0 && geodata.length > 0) {
-        throw new BadGatewayException('No weather data available');
-      }
     }
     return {
       mushroom,
