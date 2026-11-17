@@ -134,7 +134,7 @@ export const DetailItem = ({ label, children, className }: DetailItemProps) => (
   Constants of one provider get its prefix (`GBIF_PAGE_SIZE`). Interfaces used by several modules go to `src/common/interfaces/` (`CacheEntry`).
 - Providers cache responses in memory (24 h) and dedupe them before caching (`dedupeByCoordinates`).
 - Tests sit next to the code as `*.spec.ts`. Mock `fetch` with `vi.stubGlobal`, never call real APIs. E2E tests live in `backend/test/`.
-- One-time scripts live in `backend/scripts/<name>/` with the same layout and rules. `bun run download:geodata` (in `backend/`) builds `backend/data/geodata.json`, the static site data per grid cell (CIR biotopes + SoilGrids).
+- One-time scripts live in `backend/src/<module>/scripts/` with the same layout and rules. `bun run download:geodata` (in `backend/`) builds `backend/data/geodata.json`, the static site data per grid cell (CIR biotopes + SoilGrids).
 
 ## Git
 

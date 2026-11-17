@@ -1,5 +1,24 @@
 # fungus-finder
 
+Map of Brandenburg that shows where and when edible mushrooms can be found right now. It combines confirmed finds (iNaturalist, GBIF), static site data per grid cell (tree species, land type and soil) and the current weather from DWD stations into a score per ~2.8 × 2.4 km cell.
+
+## Features
+
+- **Mushroom list**: 13 edible species, sorted by season, with profile details (season, pH, temperature, trees, habitat, moisture)
+- **Find markers**: confirmed finds from iNaturalist and GBIF for each selected species, with source and date
+- **Prediction grid**: chance to find each selected species per ~2.8 × 2.4 km cell, from habitat, current weather and nearby finds
+- **Several species at once**: their grids are layered in each species' colour
+- **Cell popup**: score breakdown (habitat, timing, find boost) for each selected species, plus the cell's site data (trees, land type, soil, distance to water and orchards)
+- **Find popup**: find details plus the prediction for the cell the find lies in
+- **Mobile layout**: on small screens the species list opens as a bottom sheet
+
+## Planned
+
+- **User login**: user accounts, needed to upload finds and keep them per user
+- **Upload finds**: upload a photo of a find. The position and date are read from its EXIF data and checked against the prediction for that cell and time, to see whether the find matches what the score expected.
+
+## Tech stack
+
 React (Vite + TypeScript) frontend and NestJS backend, managed with [Bun](https://bun.sh) workspaces.
 
 The project is Bun-only: every script runs on the Bun runtime (`bun --bun …`), so Node.js is not needed. When adding a script that calls a CLI tool (vite, nest, tsc, prettier, …), prefix it with `bun --bun` so it does not fall back to Node.
@@ -9,6 +28,14 @@ frontend/   React app (Vite) – http://localhost:5173
 backend/    NestJS API      – http://localhost:3000/api
 shared/     @fungus-finder/shared – types, constants and utils used by both apps
 ```
+
+## How it works
+
+- **Static site data**: a one-time script builds the site data of each grid cell from the Brandenburg CIR biotope survey and SoilGrids: tree species, land type, soil pH and carbon, and the distance to water and orchards.
+- **Live data**: at request time the backend fetches finds from iNaturalist and GBIF and weather from Bright Sky.
+- **Score**: per cell, `score = min(1, habitat × (1 + findBoost)) × timing`.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the data sources, how the geodata is generated and how the score is calculated. Field-level details of the geodata are in [backend/data/geodata.README.md](backend/data/geodata.README.md).
 
 ## Setup
 

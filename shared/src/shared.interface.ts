@@ -71,7 +71,7 @@ export interface LatLng {
   lng: number;
 }
 
-/** Static site data of one grid cell, built by `backend/scripts/geodata` */
+/** Static site data of one grid cell, built by `backend/src/geodata/scripts` */
 export interface CellGeodata {
   /** `${lat}_${lng}` with 3 decimals */
   id: string;

@@ -4,7 +4,7 @@ Static site data for Brandenburg, one record per grid cell, used by the mushroom
 score together with the live weather (`/api/weather`). The shape is `CellGeodata[]`
 from `@fungus-finder/shared`.
 
-Built once by `bun run download:geodata` in `backend/` (code in `scripts/geodata/`).
+Built once by `bun run download:geodata` in `backend/` (code in `src/geodata/scripts/`).
 The run takes about 5 minutes; `--limit <n>` builds only the n cells around the
 middle of Brandenburg for a quick check.
 

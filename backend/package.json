@@ -14,7 +14,7 @@
     "start:prod": "bun dist/main.js",
     "deploy": "bun --bun nest deploy",
     "lint": "bun --bun oxlint --type-aware src/ test/ scripts/",
-    "download:geodata": "bun scripts/geodata/downloadGeodata.ts",
+    "download:geodata": "bun src/geodata/scripts/downloadGeodata.ts",
     "test": "bun --bun vitest run",
     "test:watch": "bun --bun vitest",
     "test:cov": "bun --bun vitest run --coverage",

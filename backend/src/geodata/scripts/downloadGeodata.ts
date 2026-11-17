@@ -28,7 +28,7 @@ import { treesFromFeatures } from './trees.utils';
 
 const OUT_FILE = join(
   dirname(fileURLToPath(import.meta.url)),
-  '../../data/geodata.json',
+  '../../../data/geodata.json',
 );
 
 interface FetchedCell {
