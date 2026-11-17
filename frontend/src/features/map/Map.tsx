@@ -1,4 +1,7 @@
-import type { Occurrence } from '@fungus-finder/shared/interfaces';
+import type {
+  CellPrediction,
+  Occurrence,
+} from '@fungus-finder/shared/interfaces';
 import type { UseQueryResult } from '@tanstack/react-query';
 import 'leaflet/styles.css';
 import { MapContainer } from 'react-leaflet';
@@ -16,13 +19,20 @@ import {
 type MapProps = {
   queriesINaturalist: UseQueryResult<Occurrence[]>[];
   queriesGbif: UseQueryResult<Occurrence[]>[];
+  // Not drawn yet, only shown in the fetching indicator
+  queriesPrediction: UseQueryResult<CellPrediction[]>[];
 };
 
-export const Map = ({ queriesINaturalist, queriesGbif }: MapProps) => {
-  const queries = [...queriesINaturalist, ...queriesGbif];
-  const occurrences = queries.flatMap((q) => q.data ?? []);
-  const isFetching = queries.some((q) => q.isFetching);
-
+export const Map = ({
+  queriesINaturalist,
+  queriesGbif,
+  queriesPrediction,
+}: MapProps) => {
+  const occurrenceQueries = [...queriesINaturalist, ...queriesGbif];
+  const occurrences = occurrenceQueries.flatMap((q) => q.data ?? []);
+  const isFetching = [...occurrenceQueries, ...queriesPrediction].some(
+    (q) => q.isFetching,
+  );
   return (
     // `isolate` keeps Leaflet's high z-indexes from covering dialogs/sheets
     <div className='relative isolate h-full w-full'>

@@ -1,12 +1,24 @@
+import { useState } from 'react';
 import { Map } from './features/map/Map';
 import { MushroomSelect } from './features/mushroomSelect/MushroomSelect';
 import { useGetOccurrences } from './hooks/useGetOccurrences';
+import { useGetPredictions } from './hooks/useGetPredictions';
 import { NavBar } from './layout/NavBar';
 import { SideBar } from './layout/SideBar';
 
 export const App = () => {
-  const { selectedNames, toggleName, queriesINaturalist, queriesGbif } =
-    useGetOccurrences();
+  const [selectedNames, setSelectedNames] = useState<string[]>([]);
+
+  const toggleName = (scientificName: string) => {
+    setSelectedNames((prev) =>
+      prev.includes(scientificName)
+        ? prev.filter((n) => n !== scientificName)
+        : [...prev, scientificName],
+    );
+  };
+
+  const { queriesINaturalist, queriesGbif } = useGetOccurrences(selectedNames);
+  const queriesPrediction = useGetPredictions(selectedNames);
 
   return (
     <div className='flex h-dvh flex-col'>
@@ -22,6 +34,7 @@ export const App = () => {
           <Map
             queriesINaturalist={queriesINaturalist}
             queriesGbif={queriesGbif}
+            queriesPrediction={queriesPrediction}
           />
         </div>
       </main>
