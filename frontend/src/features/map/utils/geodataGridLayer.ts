@@ -1,7 +1,7 @@
 import type { CellGeodata } from '@fungus-finder/shared/interfaces';
 import type { Coords, DoneCallback, GridLayerOptions } from 'leaflet';
 import { GridLayer } from 'leaflet';
-import { createTileCanvas, drawCellsOnTile } from './gridtile.utils';
+import { createTileCanvas, drawCellsOnTile } from './gridTile.utils';
 
 export interface GeodataGridLayerOptions extends GridLayerOptions {
   cells: CellGeodata[];
