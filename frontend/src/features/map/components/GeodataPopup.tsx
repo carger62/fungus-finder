@@ -10,7 +10,7 @@ type GeodataPopupProps = {
 };
 
 export const GeodataPopup = ({ cell, predictions }: GeodataPopupProps) => (
-  <div className='flex min-w-48 flex-col gap-2 text-sm'>
+  <div className='flex w-64 flex-col gap-3 text-sm'>
     {predictions.map(({ mushroom, cells }) => {
       const prediction = cells[cell.id];
       if (!prediction) {
@@ -18,7 +18,7 @@ export const GeodataPopup = ({ cell, predictions }: GeodataPopupProps) => (
       }
 
       return (
-        <div key={mushroom.scientificName} className='flex flex-col gap-2'>
+        <div key={mushroom.scientificName} className='flex flex-col gap-3'>
           <PredictionDetail mushroom={mushroom} prediction={prediction} />
           <Separator />
         </div>

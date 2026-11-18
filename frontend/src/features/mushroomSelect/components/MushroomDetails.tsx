@@ -2,7 +2,11 @@ import type { Mushroom } from '@fungus-finder/shared/interfaces';
 import { DetailItem } from '@/components/DetailItem';
 import { DetailList } from '@/components/DetailList';
 import { Separator } from '@/components/ui/Separator';
-import { MOISTURE_LABELS, WATER_LABELS } from '../utils/labels.utils';
+import {
+  formatLandTypes,
+  MOISTURE_LABELS,
+  WATER_LABELS,
+} from '../utils/labels.utils';
 import { formatSeason } from '../utils/season.utils';
 import { TreeBadges } from './TreeBadges';
 
@@ -33,8 +37,8 @@ export const MushroomDetails = ({ mushroom }: MushroomDetailsProps) => {
             primaryTrees={mushroom.primaryTrees}
           />
         </DetailItem>
-        <DetailItem label='Gebiet' className='capitalize'>
-          {mushroom.preferredLandTypes.join(', ')}
+        <DetailItem label='Gebiet'>
+          {formatLandTypes(mushroom.preferredLandTypes)}
         </DetailItem>
         {mushroom.waterPreference && (
           <DetailItem label='Wasser'>

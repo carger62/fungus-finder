@@ -2,11 +2,15 @@ import { DetailItem } from '@/components/DetailItem';
 import { DetailList } from '@/components/DetailList';
 import { MushroomName } from '@/components/mushroom/MushroomName';
 import { Separator } from '@/components/ui/Separator';
+import { TreeBadges } from '@/features/mushroomSelect/components/TreeBadges';
+import { formatLandTypes } from '@/features/mushroomSelect/utils/labels.utils';
 import { useGetPrediction } from '@/hooks/useGetPredictions';
 import type { Mushroom, Occurrence } from '@fungus-finder/shared/interfaces';
 import { useGetGeodata } from '../hooks/useGetGeodata';
+import { formatFindDate } from '../utils/format.utils';
 import { cellIdAt } from '../utils/gridCell.utils';
 import { GeodataDetail } from './GeodataDetail';
+import { PhScale } from './PhScale';
 import { PredictionDetail } from './PredictionDetail';
 import { SourceBadge } from './SourceBadge';
 
@@ -20,6 +24,7 @@ export const OccurrencePopup = ({
   occurrence,
 }: OccurrencePopupProps) => {
   const { month, year, source, lat, lng } = occurrence;
+  const findDate = formatFindDate(month, year);
 
   const { data: cells } = useGetGeodata();
 
@@ -30,7 +35,7 @@ export const OccurrencePopup = ({
   const cellPrediction = prediction?.cells[cellId];
 
   return (
-    <div className='flex min-w-48 flex-col gap-2 text-sm'>
+    <div className='flex w-64 flex-col gap-3 text-sm'>
       <div className='flex items-start justify-between gap-2'>
         <MushroomName
           name={mushroom.name}
@@ -38,25 +43,30 @@ export const OccurrencePopup = ({
         />
         <SourceBadge source={source} />
       </div>
-      <Separator />
       <DetailList>
-        {month && year && (
-          <DetailItem label='Fund'>{`${month}/${year}`}</DetailItem>
-        )}
+        {findDate && <DetailItem label='Gefunden'>{findDate}</DetailItem>}
+        <DetailItem label='Bäume'>
+          <TreeBadges
+            trees={mushroom.preferredTrees}
+            primaryTrees={mushroom.primaryTrees}
+          />
+        </DetailItem>
+        <DetailItem label='Gebiet'>
+          {formatLandTypes(mushroom.preferredLandTypes)}
+        </DetailItem>
         <DetailItem label='pH-Wert'>
-          {`${mushroom.phRange.min}–${mushroom.phRange.max}`}
-        </DetailItem>
-        <DetailItem label='Bäume' className='capitalize'>
-          {mushroom.preferredTrees.join(', ')}
-        </DetailItem>
-        <DetailItem label='Gebiet' className='capitalize'>
-          {mushroom.preferredLandTypes.join(', ')}
+          {/* Band = what the mushroom likes, marker = the soil at the find */}
+          <PhScale value={geodata?.phValue} range={mushroom.phRange} />
         </DetailItem>
       </DetailList>
       {cellPrediction && (
         <>
           <Separator />
-          <PredictionDetail mushroom={mushroom} prediction={cellPrediction} />
+          <PredictionDetail
+            mushroom={mushroom}
+            prediction={cellPrediction}
+            showName={false}
+          />
         </>
       )}
       {geodata && (

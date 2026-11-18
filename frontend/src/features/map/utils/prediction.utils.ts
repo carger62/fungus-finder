@@ -19,3 +19,17 @@ export const isSamePrediction = (
 
 export const formatScore = (value: number): string =>
   `${Math.round(value * 10)}/10`;
+
+/** The score in words, next to the number */
+export const scoreLabel = (score: number): string => {
+  if (score >= 0.6) {
+    return 'hoch';
+  }
+  if (score >= 0.3) {
+    return 'mittel';
+  }
+  if (score > 0) {
+    return 'gering';
+  }
+  return 'keine';
+};
