@@ -32,6 +32,15 @@ export const PrivacyPolicy = () => (
         Hosting-Anbieter besteht ein Vertrag zur Auftragsverarbeitung nach Art.
         28 DSGVO.
       </p>
+      <p>
+        Die Server stehen in Frankfurt am Main (AWS-Region eu-central-1). Amazon
+        Web Services EMEA SARL gehört zur Amazon.com, Inc. mit Sitz in den USA,
+        daher lässt sich ein Zugriff aus den USA, etwa durch US-Behörden, nicht
+        ausschließen. Amazon ist unter dem EU-US Data Privacy Framework
+        zertifiziert, für das ein Angemessenheitsbeschluss der EU-Kommission
+        besteht (Art. 45 DSGVO). Ergänzend gelten die
+        EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).
+      </p>
     </LegalSection>
     <LegalSection title='4. Kartendarstellung (OpenStreetMap)'>
       <p>
