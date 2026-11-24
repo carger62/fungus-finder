@@ -33,7 +33,8 @@ export const SideBar = ({ children }: SideBarProps) => (
       <SheetTrigger asChild>
         <Button
           size='lg'
-          className='fixed bottom-6 left-1/2 z-10 -translate-x-1/2 shadow-lg md:hidden'
+          // Sits above the footer, which would otherwise be covered on phones
+          className='fixed bottom-14 left-1/2 z-10 -translate-x-1/2 shadow-lg md:hidden'
         >
           <ListFilter />
           Pilze auswählen

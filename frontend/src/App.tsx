@@ -3,6 +3,7 @@ import { Map } from './features/map/Map';
 import { MushroomSelect } from './features/mushroomSelect/MushroomSelect';
 import { useGetOccurrences } from './hooks/useGetOccurrences';
 import { useGetPredictions } from './hooks/useGetPredictions';
+import { Footer } from './layout/Footer';
 import { NavBar } from './layout/NavBar';
 import { SideBar } from './layout/SideBar';
 
@@ -42,6 +43,7 @@ export const App = () => {
           />
         </div>
       </main>
+      <Footer />
     </div>
   );
 };
