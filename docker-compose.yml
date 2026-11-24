@@ -1,9 +1,17 @@
+# Caps Docker's own stdout logs; they would otherwise grow forever and can contain IPs
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '3'
+
 services:
   backend:
     build:
       context: .
       target: backend
     restart: unless-stopped
+    logging: *logging
     # Only reachable inside the compose network; Caddy proxies /api to it
     expose:
       - '3000'
@@ -13,6 +21,7 @@ services:
       context: .
       target: web
     restart: unless-stopped
+    logging: *logging
     depends_on:
       - backend
     environment:
@@ -23,7 +32,7 @@ services:
       - '443:443'
       - '443:443/udp' # HTTP/3
     volumes:
-      # Certificates survive container rebuilds (avoids Let's Encrypt rate limits)
+      # Certificates and access logs survive container rebuilds (avoids Let's Encrypt rate limits)
       - caddy_data:/data
       - caddy_config:/config
 
