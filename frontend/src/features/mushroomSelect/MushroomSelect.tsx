@@ -6,11 +6,15 @@ import { MushroomListSkeleton } from './components/MushroomListSkeleton';
 type MushroomSelectProps = {
   selectedNames: string[];
   toggleName: (scientificName: string) => void;
+  isInspectMode: boolean;
+  onInspectModeChange: (isInspectMode: boolean) => void;
 };
 
 export const MushroomSelect = ({
   selectedNames,
   toggleName,
+  isInspectMode,
+  onInspectModeChange,
 }: MushroomSelectProps) => {
   const { data, error, status } = useGetMushrooms();
 
@@ -26,6 +30,8 @@ export const MushroomSelect = ({
       mushrooms={data ?? []}
       selectedNames={selectedNames}
       toggleName={toggleName}
+      isInspectMode={isInspectMode}
+      onInspectModeChange={onInspectModeChange}
     />
   );
 };

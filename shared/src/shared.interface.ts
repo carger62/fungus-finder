@@ -123,4 +123,6 @@ export interface MushroomPrediction {
   scientificName: string;
   /** Keyed by cell id, the same id as CellGeodata.id */
   cells: Record<string, CellPrediction>;
+  /** Prediction without season/weather */
+  isInspectMode: boolean;
 }

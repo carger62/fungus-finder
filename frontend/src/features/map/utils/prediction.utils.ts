@@ -7,6 +7,7 @@ export interface MushroomScores {
   mushroom: Mushroom;
   /** Keyed by cell id */
   cells: Record<string, CellPrediction>;
+  isInspectMode: boolean;
 }
 
 // The list is rebuilt on every render; only new query data should redraw the canvas

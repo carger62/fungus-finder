@@ -76,7 +76,9 @@ describe('PredictionService.calculatePrediction', () => {
     vi.useRealTimers();
   });
 
-  it('skips the weather in inspect mode and rates only the season', async () => {
+  it('leaves out weather and season in inspect mode', async () => {
+    // July is off season for the fixture (Aug–Oct), so a season factor would be 0
+    vi.setSystemTime(new Date('2026-07-15T12:00:00Z'));
     const { service, weatherService } = setup();
 
     const prediction = await service.calculatePrediction(
@@ -86,7 +88,12 @@ describe('PredictionService.calculatePrediction', () => {
 
     expect(weatherService.findWeather).not.toHaveBeenCalled();
     expect(prediction.scientificName).toBe(mushroom.scientificName);
+    expect(prediction.isInspectMode).toBe(true);
     expect(timings(prediction)).toEqual([1, 1]);
+    // Score = habitat × (1 + findBoost); no finds here, so it equals the habitat
+    for (const cell of Object.values(prediction.cells)) {
+      expect(cell.score).toBe(cell.habitat);
+    }
   });
 
   it('boosts cells near finds from both sources', async () => {
@@ -112,13 +119,15 @@ describe('PredictionService.calculatePrediction', () => {
   it('uses the current calendar month', async () => {
     // August opens the season; an off-by-one month would be July (off season)
     vi.setSystemTime(new Date('2026-08-15T12:00:00Z'));
+    // The default weather is ideal for the fixture (optimal temperature, moist,
+    // no frost), so the timing equals the season factor
     const { service } = setup();
 
     const prediction = await service.calculatePrediction(
       mushroom.scientificName,
-      true,
     );
 
+    expect(prediction.isInspectMode).toBe(false);
     expect(timings(prediction)).toEqual([SEASON_EDGE_SCORE, SEASON_EDGE_SCORE]);
   });
 

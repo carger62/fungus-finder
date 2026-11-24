@@ -22,12 +22,14 @@ type MapProps = {
   queriesINaturalist: UseQueryResult<Occurrence[]>[];
   queriesGbif: UseQueryResult<Occurrence[]>[];
   queriesPrediction: UseQueryResult<MushroomPrediction>[];
+  isInspectMode: boolean;
 };
 
 export const Map = ({
   queriesINaturalist,
   queriesGbif,
   queriesPrediction,
+  isInspectMode,
 }: MapProps) => {
   const mushroomsByName = useMushroomsByName();
 
@@ -36,7 +38,9 @@ export const Map = ({
   const predictions = queriesPrediction.flatMap(
     ({ data }): MushroomScores[] => {
       const mushroom = data && mushroomsByName.get(data.scientificName);
-      return mushroom ? [{ mushroom, cells: data.cells }] : [];
+      return mushroom
+        ? [{ mushroom, cells: data.cells, isInspectMode: data.isInspectMode }]
+        : [];
     },
   );
   const isFetching = [...occurrenceQueries, ...queriesPrediction].some(
@@ -56,7 +60,10 @@ export const Map = ({
       >
         <OsmTileLayer />
         <GeodataLayer predictions={predictions} />
-        <OccurrenceMarkers occurrences={occurrences} />
+        <OccurrenceMarkers
+          occurrences={occurrences}
+          isInspectMode={isInspectMode}
+        />
       </MapContainer>
       {isFetching && <FetchingIndicator />}
     </div>

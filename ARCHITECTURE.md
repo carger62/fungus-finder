@@ -121,7 +121,7 @@ Every cell takes its weather from the **nearest station that measures it** ([cel
 
 Many stations only measure rain, so the two often differ.
 
-`?isInspectMode=true` skips the weather. Timing is then the season factor only, which shows the pure habitat potential.
+`?isInspectMode=true` (the "Nur Standort" switch above the mushroom list) leaves out season and weather: timing is fixed at 1, so the score is `min(1, habitat × (1 + findBoost))`, the pure habitat potential. The response field `isInspectMode` says which mode the scores were computed in. The popups take their labels from it and hide the timing row in inspect mode.
 
 ### Find boost: has it been found nearby? ([findBoost.utils.ts](backend/src/prediction/findBoost.utils.ts))
 
@@ -129,14 +129,15 @@ Every find adds a bell curve around itself (σ = 3 km, ignored beyond 9 km). The
 
 ## Frontend
 
-- **Data**: [App.tsx](frontend/src/App.tsx) keeps the selected species and runs one TanStack Query per species and source:
+- **Data**: [App.tsx](frontend/src/App.tsx) keeps the selected species and the `isInspectMode` switch state, and runs one TanStack Query per species and source:
   - Finds are never refetched.
-  - Predictions are refetched after 1 h ([useGetPredictions.ts](frontend/src/hooks/useGetPredictions.ts)).
+  - Predictions are refetched after 1 h. The mode is part of the query key (`['prediction', name, isInspectMode]`), so each mode is cached separately and switching back is instant ([useGetPredictions.ts](frontend/src/hooks/useGetPredictions.ts)).
   - Geodata is loaded once.
 - **Grid**: a Leaflet canvas `GridLayer` ([geodataGridLayer.ts](frontend/src/features/map/utils/geodataGridLayer.ts), [gridTile.utils.ts](frontend/src/features/map/utils/gridTile.utils.ts)) fills each cell in the mushroom's colour with opacity `score × 1.5`. Most scores are low, so they are boosted to stay visible. With several species selected, their layers are stacked and mix their colours.
 - **Popups**:
   - A click on the canvas is converted to a cell id, which opens [GeodataPopup](frontend/src/features/map/components/GeodataPopup.tsx) with the prediction of each selected species and the site data.
-  - A click on a find marker opens [OccurrencePopup](frontend/src/features/map/components/OccurrencePopup.tsx), which shows the prediction for the find's cell and reuses the cached prediction query.
+  - A click on a find marker opens [OccurrencePopup](frontend/src/features/map/components/OccurrencePopup.tsx), which shows the prediction for the find's cell. It reads it with `useGetPrediction(name, isInspectMode)`, which shares the grid's cache entry. Leaflet renders popup content only once a popup has been opened, so closed popups cost nothing.
+- **Markers** ([OccurrenceMarker.tsx](frontend/src/features/map/components/OccurrenceMarker.tsx)): memoized, with only stable props: the mushroom, the occurrence and the `isInspectMode` boolean. The icon is cached per colour and source ([occurrenceIcon.utils.ts](frontend/src/features/map/utils/occurrenceIcon.utils.ts)) and the position is memoized, so react-leaflet never calls `setIcon` or `setLatLng` on a re-render. Loading or refetching a prediction doesn't re-render the markers, and a mode toggle re-renders them without touching Leaflet's DOM.
 
 ## API
 

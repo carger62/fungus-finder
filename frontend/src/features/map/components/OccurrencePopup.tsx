@@ -17,11 +17,13 @@ import { SourceBadge } from './SourceBadge';
 type OccurrencePopupProps = {
   mushroom: Mushroom;
   occurrence: Occurrence;
+  isInspectMode: boolean;
 };
 
 export const OccurrencePopup = ({
   mushroom,
   occurrence,
+  isInspectMode,
 }: OccurrencePopupProps) => {
   const { month, year, source, lat, lng } = occurrence;
   const findDate = formatFindDate(month, year);
@@ -31,7 +33,12 @@ export const OccurrencePopup = ({
   const cellId = cellIdAt({ lat, lng });
   const geodata = cells?.find((c) => c.id === cellId);
 
-  const { data: prediction } = useGetPrediction(mushroom.scientificName);
+  // Same cache entry as the grid; queried here instead of passed down,
+  // so prediction loads don't re-render every marker
+  const { data: prediction } = useGetPrediction(
+    mushroom.scientificName,
+    isInspectMode,
+  );
   const cellPrediction = prediction?.cells[cellId];
 
   return (
@@ -59,12 +66,14 @@ export const OccurrencePopup = ({
           <PhScale value={geodata?.phValue} range={mushroom.phRange} />
         </DetailItem>
       </DetailList>
-      {cellPrediction && (
+      {prediction && cellPrediction && (
         <>
           <Separator />
           <PredictionDetail
             mushroom={mushroom}
             prediction={cellPrediction}
+            // From the response, so the labels always match the numbers
+            isInspectMode={prediction.isInspectMode}
             showName={false}
           />
         </>

@@ -8,6 +8,7 @@ import { SideBar } from './layout/SideBar';
 
 export const App = () => {
   const [selectedNames, setSelectedNames] = useState<string[]>([]);
+  const [isInspectMode, setIsInspectMode] = useState(false);
 
   const toggleName = (scientificName: string) => {
     setSelectedNames((prev) =>
@@ -18,7 +19,7 @@ export const App = () => {
   };
 
   const { queriesINaturalist, queriesGbif } = useGetOccurrences(selectedNames);
-  const queriesPrediction = useGetPredictions(selectedNames);
+  const queriesPrediction = useGetPredictions(selectedNames, isInspectMode);
 
   return (
     <div className='flex h-dvh flex-col'>
@@ -28,6 +29,8 @@ export const App = () => {
           <MushroomSelect
             selectedNames={selectedNames}
             toggleName={toggleName}
+            isInspectMode={isInspectMode}
+            onInspectModeChange={setIsInspectMode}
           />
         </SideBar>
         <div className='min-w-0 flex-1'>
@@ -35,6 +38,7 @@ export const App = () => {
             queriesINaturalist={queriesINaturalist}
             queriesGbif={queriesGbif}
             queriesPrediction={queriesPrediction}
+            isInspectMode={isInspectMode}
           />
         </div>
       </main>

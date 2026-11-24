@@ -14,6 +14,7 @@ import { formatScore, scoreLabel } from '../utils/prediction.utils';
 type PredictionDetailProps = {
   mushroom: Mushroom;
   prediction: CellPrediction;
+  isInspectMode: boolean;
   /** Off where the popup already names the mushroom */
   showName?: boolean;
 };
@@ -21,14 +22,22 @@ type PredictionDetailProps = {
 export const PredictionDetail = ({
   mushroom,
   prediction,
+  isInspectMode,
   showName = true,
 }: PredictionDetailProps) => {
   const { score, habitat, timing, findBoost } = prediction;
+  const timingLabel = isInspectMode ? null : 'Wetter & Saison';
+  const formulaNote = isInspectMode
+    ? 'Nur Standort und Fundbonus – Saison und Wetter sind ausgeblendet'
+    : 'Standort × Wetter & Saison, plus Fundbonus durch Funde in der Nähe';
 
   // The boost has its own scale (0–FIND_BOOST_MAX), so its bar is stretched to it
   const parts = [
     { label: 'Standort', bar: habitat, text: formatScore(habitat) },
-    { label: 'Wetter & Saison', bar: timing, text: formatScore(timing) },
+    // In inspect mode the timing is a fixed 1, so the row would only mislead
+    ...(timingLabel
+      ? [{ label: timingLabel, bar: timing, text: formatScore(timing) }]
+      : []),
     {
       label: 'Fundbonus',
       bar: findBoost / FIND_BOOST_MAX,
@@ -71,7 +80,7 @@ export const PredictionDetail = ({
             </Fragment>
           ))}
           <span className='col-span-3 text-muted-foreground'>
-            Standort × Wetter & Saison, plus Fundbonus durch Funde in der Nähe
+            {formulaNote}
           </span>
         </div>
       </CollapsibleContent>

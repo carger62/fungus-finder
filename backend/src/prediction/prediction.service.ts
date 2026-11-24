@@ -80,12 +80,11 @@ export class PredictionService {
     const cells = geodata.map((cell): [string, CellPrediction] => {
       const parts = {
         habitat: habitatScore(cell, mushroom, socSorted),
-        // Inspect mode has no weather, so only the season counts
-        timing: timingScore(
-          isInspectMode ? undefined : weather[cell.id],
-          mushroom,
-          month,
-        ),
+        // Inspect mode leaves out season and weather: a neutral factor,
+        // so the score is habitat × (1 + findBoost)
+        timing: isInspectMode
+          ? 1
+          : timingScore(weather[cell.id], mushroom, month),
         findBoost: findBoost[cell.id] ?? 0,
       };
 
@@ -103,6 +102,7 @@ export class PredictionService {
     const prediction: MushroomPrediction = {
       scientificName: mushroom.scientificName,
       cells: Object.fromEntries(cells),
+      isInspectMode: !!isInspectMode,
     };
     this.cache.set(cacheKey, { data: prediction, ts: Date.now() });
 

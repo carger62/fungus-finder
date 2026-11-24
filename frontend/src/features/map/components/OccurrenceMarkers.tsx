@@ -4,9 +4,13 @@ import { OccurrenceMarker } from './OccurrenceMarker';
 
 type OccurrenceMarkersProps = {
   occurrences: Occurrence[];
+  isInspectMode: boolean;
 };
 
-export const OccurrenceMarkers = ({ occurrences }: OccurrenceMarkersProps) => {
+export const OccurrenceMarkers = ({
+  occurrences,
+  isInspectMode,
+}: OccurrenceMarkersProps) => {
   const mushroomsByName = useMushroomsByName();
 
   return occurrences.map((o) => {
@@ -20,6 +24,8 @@ export const OccurrenceMarkers = ({ occurrences }: OccurrenceMarkersProps) => {
         key={`${o.source}-${o.scientificName}-${o.lat}-${o.lng}`}
         mushroom={mushroom}
         occurrence={o}
+        // A primitive, so markers only re-render when the mode is toggled
+        isInspectMode={isInspectMode}
       />
     );
   });
