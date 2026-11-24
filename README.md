@@ -85,3 +85,15 @@ import { cellId } from "@fungus-finder/shared/utils";
 - To use it in another workspace, add `"@fungus-finder/shared": "workspace:*"` to that workspace's dependencies and run `bun install`.
 
 Production backend: `cd backend && bun run build && bun run start:prod`.
+
+## Production (Docker)
+
+Two containers, built from one [Dockerfile](Dockerfile):
+
+- `backend`: the Nest API (`bun dist/main.js`), reachable only inside the compose network.
+- `web`: [Caddy](Caddyfile) serves the built frontend and forwards `/api/*` to the backend. Page and API share one origin, so no CORS is needed. With a domain set, Caddy fetches and renews the HTTPS certificate itself.
+
+```sh
+docker compose up -d --build                             # local: http://localhost
+SITE_ADDRESS=pilze.example.de docker compose up -d --build  # server: HTTPS for that domain
+```

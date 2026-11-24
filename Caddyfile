@@ -1,0 +1,16 @@
+# SITE_ADDRESS is the public domain in production (e.g. pilze.example.de), which
+# makes Caddy fetch a Let's Encrypt certificate itself. Default `:80` = plain HTTP
+# for local testing.
+{$SITE_ADDRESS::80} {
+	# Same origin for page and API, so the frontend's relative /api calls work without CORS
+	handle /api/* {
+		reverse_proxy backend:3000
+	}
+
+	handle {
+		root * /srv
+		# Single-page app: unknown paths fall back to index.html
+		try_files {path} /index.html
+		file_server
+	}
+}
