@@ -14,6 +14,10 @@ COPY shared/ shared/
 RUN bun install --frozen-lockfile
 
 COPY . .
+# Shown in the header; set from `git describe` on the host (.git is not copied).
+# Declared this late so a new version doesn't invalidate the install layer.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
 RUN bun run --filter backend build \
   && bun run --filter frontend build
 

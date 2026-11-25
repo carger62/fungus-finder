@@ -5,11 +5,17 @@ x-logging: &logging
     max-size: '10m'
     max-file: '3'
 
+# Both targets share the build stage, so both get the same args (built only once).
+# On the server: APP_VERSION=$(git describe --tags --always) docker compose up -d --build
+x-build-args: &build-args
+  APP_VERSION: ${APP_VERSION:-dev}
+
 services:
   backend:
     build:
       context: .
       target: backend
+      args: *build-args
     restart: unless-stopped
     logging: *logging
     # Only reachable inside the compose network; Caddy proxies /api to it
@@ -20,6 +26,7 @@ services:
     build:
       context: .
       target: web
+      args: *build-args
     restart: unless-stopped
     logging: *logging
     depends_on:

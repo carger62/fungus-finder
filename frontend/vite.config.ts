@@ -5,8 +5,12 @@ import path from 'node:path'
 import { defineConfig } from 'vite'
 
 // Latest tag (+ commits since, short hash), or the short hash while there is no tag.
-// Read once per dev-server start / build; falls back where .git is missing (e.g. Docker builds)
+// Read once per dev-server start / build. Docker builds pass APP_VERSION instead,
+// since .git isn't in their build context
 const gitVersion = (): string => {
+  if (process.env.APP_VERSION) {
+    return process.env.APP_VERSION
+  }
   try {
     return execSync('git describe --tags --always --dirty', {
       stdio: ['ignore', 'pipe', 'ignore'],
