@@ -4,6 +4,7 @@ import type {
   Occurrence,
   OccurrenceSource,
 } from '@fungus-finder/shared/interfaces';
+import { Logger } from '@nestjs/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GeodataService } from '../geodata/geodata.service';
 import type { MushroomsService } from '../mushrooms/mushrooms.service';
@@ -114,6 +115,29 @@ describe('PredictionService.calculatePrediction', () => {
     );
     expect(prediction.cells.atFind.findBoost).toBeGreaterThan(0);
     expect(prediction.cells.farAway.findBoost).toBe(0);
+  });
+
+  it('still predicts when one find source fails', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const { service, occurrencesService } = setup({ inaturalist: [find] });
+    occurrencesService.findOccurrences.mockImplementation(
+      (source: OccurrenceSource) =>
+        source === 'gbif'
+          ? Promise.reject(new Error('GBIF down'))
+          : Promise.resolve([find]),
+    );
+
+    const prediction = await service.calculatePrediction(
+      mushroom.scientificName,
+      true,
+    );
+
+    // The iNaturalist find still boosts, the GBIF failure is only logged
+    expect(prediction.cells.atFind.findBoost).toBeGreaterThan(0);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('gbif failed'));
+    warn.mockRestore();
   });
 
   it('uses the current calendar month', async () => {

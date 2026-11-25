@@ -26,7 +26,7 @@ Clicking a cell opens the score breakdown and site data for each selected mushro
 | iNaturalist | research-grade finds | live, cached 24 h | [inaturalist.service.ts](backend/src/occurrences/providers/inaturalist.service.ts) |
 | GBIF | finds from other datasets (herbaria, mapping projects, …) | live, cached 24 h | [gbif.service.ts](backend/src/occurrences/providers/gbif.service.ts) |
 
-All caches are in memory in the backend.
+All caches are in memory in the backend. The provider and station caches store the running request, not only its result, so parallel requests (e.g. the find markers and the prediction for the same species) share one upstream fetch. A failed request is removed from the cache, so the next one retries.
 
 ### Finds (iNaturalist, GBIF)
 
@@ -75,7 +75,7 @@ Field table, biotope group mapping, edge cases and licenses: [backend/data/geoda
 
 ## Prediction
 
-`GET /api/prediction/:scientificName` ([prediction.service.ts](backend/src/prediction/prediction.service.ts)) computes a score for every cell. It loads the mushroom profile, the geodata, the finds of both sources and the station weather, and caches the result for 3 h, as long as the weather.
+`GET /api/prediction/:scientificName` ([prediction.service.ts](backend/src/prediction/prediction.service.ts)) computes a score for every cell. It loads the mushroom profile, the geodata, the finds of both sources and the station weather, and caches the result for 3 h, as long as the weather. If one find source fails, it counts as no finds (a smaller find boost) and a warning is logged, so the grid still loads.
 
 ```
 score = min(1, habitat × (1 + findBoost)) × timing        each part 0–1, findBoost 0–0.3

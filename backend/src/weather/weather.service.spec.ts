@@ -229,6 +229,15 @@ describe('WeatherService.findWeather', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('shares one fetch per station for overlapping calls', async () => {
+    const fetchMock = stubBrightSky([]);
+    const service = new WeatherService();
+
+    await Promise.all([service.findWeather(), service.findWeather()]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('requests each station by its source id', async () => {
     const fetchMock = stubBrightSky([]);
 

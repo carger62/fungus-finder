@@ -114,7 +114,7 @@ export class WeatherService {
   private readonly logger = new Logger(WeatherService.name);
   private readonly weatherCache = new Map<
     number,
-    CacheEntry<LocationWeather>
+    CacheEntry<Promise<LocationWeather>>
   >();
 
   /** Weather of all stations; a failing station is left out */
@@ -149,14 +149,22 @@ export class WeatherService {
     return weather;
   }
 
-  private async findStationWeather(
-    stationId: number,
-  ): Promise<LocationWeather> {
+  private findStationWeather(stationId: number): Promise<LocationWeather> {
     const hit = this.weatherCache.get(stationId);
     if (isCached(hit, WEATHER_CACHE_TTL)) {
       return hit.data;
     }
 
+    // Cached while running, so overlapping findWeather calls share one fetch; failures aren't kept
+    const data = this.fetchStationWeather(stationId);
+    this.weatherCache.set(stationId, { data, ts: Date.now() });
+    data.catch(() => this.weatherCache.delete(stationId));
+    return data;
+  }
+
+  private async fetchStationWeather(
+    stationId: number,
+  ): Promise<LocationWeather> {
     const nowMs = Date.now();
     // Only this source, no fallback to nearby stations: a rain-only station
     // returns null for temperature and humidity
@@ -179,7 +187,6 @@ export class WeatherService {
       fetchedAt: new Date(nowMs).toISOString(),
     };
 
-    this.weatherCache.set(stationId, { data: weather, ts: Date.now() });
     return weather;
   }
 }

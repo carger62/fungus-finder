@@ -103,6 +103,24 @@ describe('GbifService', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('shares one fetch for parallel requests', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(speciesMatch())
+      .mockResolvedValueOnce(page([]));
+    vi.stubGlobal('fetch', fetchMock);
+    const service = new GbifService();
+
+    const [first, second] = await Promise.all([
+      service.findOccurrences('Boletus edulis'),
+      service.findOccurrences('Boletus edulis'),
+    ]);
+
+    // One species match + one page, not twice
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(second).toBe(first);
+  });
+
   it('throws BadGateway when GBIF returns an error', async () => {
     vi.stubGlobal(
       'fetch',

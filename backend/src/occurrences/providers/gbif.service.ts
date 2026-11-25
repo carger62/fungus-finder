@@ -23,7 +23,7 @@ export class GbifService implements OccurrenceProvider {
   readonly source = 'gbif';
 
   private readonly logger = new Logger(GbifService.name);
-  private readonly cache = new Map<string, CacheEntry<Occurrence[]>>();
+  private readonly cache = new Map<string, CacheEntry<Promise<Occurrence[]>>>();
 
   private async getTaxonKey(scientificName: string): Promise<number | null> {
     const res = await fetch(
@@ -48,12 +48,22 @@ export class GbifService implements OccurrenceProvider {
     return data.acceptedUsageKey ?? data.usageKey ?? null;
   }
 
-  async findOccurrences(scientificName: string): Promise<Occurrence[]> {
+  findOccurrences(scientificName: string): Promise<Occurrence[]> {
     const hit = this.cache.get(scientificName);
     if (hit && Date.now() - hit.ts < OCCURRENCE_CACHE_TTL) {
       return hit.data;
     }
 
+    // Cached while running, so parallel requests share one fetch; failures aren't kept
+    const data = this.fetchOccurrences(scientificName);
+    this.cache.set(scientificName, { data, ts: Date.now() });
+    data.catch(() => this.cache.delete(scientificName));
+    return data;
+  }
+
+  private async fetchOccurrences(
+    scientificName: string,
+  ): Promise<Occurrence[]> {
     const taxonKey = await this.getTaxonKey(scientificName);
     if (!taxonKey) {
       return [];
@@ -103,8 +113,6 @@ export class GbifService implements OccurrenceProvider {
           month: (r.month as number) ?? undefined,
         })),
     );
-
-    this.cache.set(scientificName, { data: occurrences, ts: Date.now() });
 
     this.logger.log(
       `${occurrences.length} occurrences cached for ${scientificName}`,

@@ -3,6 +3,8 @@ import type {
   CellPrediction,
   Month,
   MushroomPrediction,
+  Occurrence,
+  OccurrenceSource,
 } from '@fungus-finder/shared/interfaces';
 import { Injectable, Logger } from '@nestjs/common';
 import type { CacheEntry } from '../common/interfaces/cacheEntry.interface';
@@ -52,8 +54,8 @@ export class PredictionService {
     const geodata = this.geodataService.findAll() as CellGeodata[];
 
     const [occurrencesINaturalist, occurrencesGbif] = await Promise.all([
-      this.occurrencesService.findOccurrences('inaturalist', scientificName),
-      this.occurrencesService.findOccurrences('gbif', scientificName),
+      this.findOccurrencesOrEmpty('inaturalist', scientificName),
+      this.findOccurrencesOrEmpty('gbif', scientificName),
     ]);
 
     if (!isInspectMode) {
@@ -107,5 +109,20 @@ export class PredictionService {
     this.cache.set(cacheKey, { data: prediction, ts: Date.now() });
 
     return prediction;
+  }
+
+  // A failing source only lowers the find boost instead of failing the whole grid
+  private findOccurrencesOrEmpty(
+    source: OccurrenceSource,
+    scientificName: string,
+  ): Promise<Occurrence[]> {
+    return this.occurrencesService
+      .findOccurrences(source, scientificName)
+      .catch((error: unknown) => {
+        this.logger.warn(
+          `${source} failed for ${scientificName}: ${String(error)}`,
+        );
+        return [];
+      });
   }
 }

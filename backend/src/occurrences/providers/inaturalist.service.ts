@@ -20,14 +20,24 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export class INaturalistService implements OccurrenceProvider {
   readonly source = 'inaturalist';
   private readonly logger = new Logger(INaturalistService.name);
-  private readonly cache = new Map<string, CacheEntry<Occurrence[]>>();
+  private readonly cache = new Map<string, CacheEntry<Promise<Occurrence[]>>>();
 
-  async findOccurrences(scientificName: string): Promise<Occurrence[]> {
+  findOccurrences(scientificName: string): Promise<Occurrence[]> {
     const hit = this.cache.get(scientificName);
     if (hit && Date.now() - hit.ts < OCCURRENCE_CACHE_TTL) {
       return hit.data;
     }
 
+    // Cached while running, so parallel requests share one fetch; failures aren't kept
+    const data = this.fetchOccurrences(scientificName);
+    this.cache.set(scientificName, { data, ts: Date.now() });
+    data.catch(() => this.cache.delete(scientificName));
+    return data;
+  }
+
+  private async fetchOccurrences(
+    scientificName: string,
+  ): Promise<Occurrence[]> {
     const params = new URLSearchParams({
       taxon_name: scientificName,
       swlat: String(INATURALIST_BOUNDS.swlat),
@@ -87,7 +97,6 @@ export class INaturalistService implements OccurrenceProvider {
         }),
     );
 
-    this.cache.set(scientificName, { data: occurrences, ts: Date.now() });
     this.logger.log(
       `${occurrences.length} occurrences cached for ${scientificName}`,
     );

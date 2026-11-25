@@ -48,6 +48,39 @@ describe('INaturalistService', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('shares one fetch for parallel requests', async () => {
+    const fetchMock = respondWith([]);
+    vi.stubGlobal('fetch', fetchMock);
+    const service = new INaturalistService();
+
+    const [first, second] = await Promise.all([
+      service.findOccurrences('Boletus edulis'),
+      service.findOccurrences('Boletus edulis'),
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(second).toBe(first);
+  });
+
+  it('fetches again after a failed request', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('', { status: 503 }))
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ results: [], total_results: 0 })),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+    const service = new INaturalistService();
+
+    await expect(service.findOccurrences('Boletus edulis')).rejects.toThrow(
+      BadGatewayException,
+    );
+    await expect(service.findOccurrences('Boletus edulis')).resolves.toEqual(
+      [],
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('throws BadGateway when iNaturalist returns an error', async () => {
     vi.stubGlobal(
       'fetch',
