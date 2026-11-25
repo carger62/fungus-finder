@@ -11,6 +11,9 @@
 		}
 	}
 
+	# Compress JSON, JS, CSS and HTML (API JSON shrinks ~90 %); zstd if the browser supports it, gzip otherwise
+	encode zstd gzip
+
 	# Same origin for page and API, so the frontend's relative /api calls work without CORS
 	handle /api/* {
 		reverse_proxy backend:3000
