@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Auth } from './auth/Auth';
 import { Map } from './features/map/Map';
 import { MushroomSelect } from './features/mushroomSelect/MushroomSelect';
 import { useGetOccurrences } from './hooks/useGetOccurrences';
@@ -23,27 +24,29 @@ export const App = () => {
   const queriesPrediction = useGetPredictions(selectedNames, isInspectMode);
 
   return (
-    <div className='flex h-dvh flex-col'>
-      <NavBar />
-      <main className='flex min-h-0 flex-1'>
-        <SideBar>
-          <MushroomSelect
-            selectedNames={selectedNames}
-            toggleName={toggleName}
-            isInspectMode={isInspectMode}
-            onInspectModeChange={setIsInspectMode}
-          />
-        </SideBar>
-        <div className='min-w-0 flex-1'>
-          <Map
-            queriesINaturalist={queriesINaturalist}
-            queriesGbif={queriesGbif}
-            queriesPrediction={queriesPrediction}
-            isInspectMode={isInspectMode}
-          />
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <Auth>
+      <div className='flex h-dvh flex-col'>
+        <NavBar />
+        <main className='flex min-h-0 flex-1'>
+          <SideBar>
+            <MushroomSelect
+              selectedNames={selectedNames}
+              toggleName={toggleName}
+              isInspectMode={isInspectMode}
+              onInspectModeChange={setIsInspectMode}
+            />
+          </SideBar>
+          <div className='min-w-0 flex-1'>
+            <Map
+              queriesINaturalist={queriesINaturalist}
+              queriesGbif={queriesGbif}
+              queriesPrediction={queriesPrediction}
+              isInspectMode={isInspectMode}
+            />
+          </div>
+        </main>
+        <Footer />
+      </div>
+    </Auth>
   );
 };
