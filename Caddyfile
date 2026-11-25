@@ -1,7 +1,10 @@
-# SITE_ADDRESS is the public domain in production (e.g. pilze.example.de), which
-# makes Caddy fetch a Let's Encrypt certificate itself. Default `:80` = plain HTTP
-# for local testing.
+# SITE_ADDRESS lists the public hosts in production (e.g. "pilze.example.de, www.pilze.example.de");
+# Caddy fetches a Let's Encrypt certificate for each. Default `:80` = plain HTTP for local testing.
 {$SITE_ADDRESS::80} {
+	# One canonical origin: Cognito redirects only to the root domain, and login state is per origin
+	@www expression {host}.startsWith("www.")
+	redir @www https://{labels.1}.{labels.0}{uri} permanent
+
 	# Access log for abuse checks. Rolled daily, rolled files deleted after 6 days,
 	# so no entry is older than 7 days (as promised in the privacy policy)
 	log {

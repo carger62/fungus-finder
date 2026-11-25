@@ -32,7 +32,7 @@ services:
     depends_on:
       - backend
     environment:
-      # Set to the domain on the server (e.g. in .env); unset = http://localhost
+      # Set on the server (e.g. in .env): "<domain>, www.<domain>" (www redirects to the root); unset = http://localhost
       SITE_ADDRESS: ${SITE_ADDRESS:-:80}
     ports:
       - '80:80'

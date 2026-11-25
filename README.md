@@ -95,7 +95,7 @@ Two containers, built from one [Dockerfile](Dockerfile):
 
 ```sh
 docker compose up -d --build                             # local: http://localhost
-SITE_ADDRESS=pilze.example.de docker compose up -d --build  # server: HTTPS for that domain
+SITE_ADDRESS='pilze.example.de, www.pilze.example.de' docker compose up -d --build  # server: HTTPS, www redirects to the root
 ```
 
 The header shows the version from `git describe`. The image has no `.git`, so pass it in (otherwise it shows `dev`):
